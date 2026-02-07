@@ -1,0 +1,145 @@
+[
+  {
+    "id": 1,
+    "type": "accident",
+    "location": [
+      40.758,
+      -73.9855
+    ],
+    "severity": 4,
+    "description": "Two-car collision, emergency services on site",
+    "verified": false,
+    "ai_verified": false,
+    "ai_confidence": 0,
+    "timestamp": 1737360000000,
+    "reportedBy": "User_123",
+    "upvotes": 8,
+    "downvotes": 1,
+    "photo": "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=400&h=300&fit=crop"
+  },
+  {
+    "id": 2,
+    "type": "construction",
+    "location": [
+      40.751,
+      -73.9765
+    ],
+    "severity": 2,
+    "description": "Road work, right lane closed for 500m",
+    "verified": false,
+    "ai_verified": false,
+    "ai_confidence": 0,
+    "timestamp": 1737356400000,
+    "reportedBy": "City_Works",
+    "upvotes": 5,
+    "downvotes": 0,
+    "photo": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop"
+  },
+  {
+    "id": 3,
+    "type": "pothole",
+    "location": [
+      40.744,
+      -73.9905
+    ],
+    "severity": 3,
+    "description": "Large pothole causing traffic slowdown",
+    "verified": false,
+    "ai_verified": false,
+    "ai_confidence": 0,
+    "timestamp": 1737358200000,
+    "reportedBy": "Driver_456",
+    "upvotes": 2,
+    "downvotes": 1,
+    "photo": "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=400&h=300&fit=crop"
+  },
+  {
+    "id": 5,
+    "type": "accident",
+    "location": [
+      40.705142,
+      -74.001623
+    ],
+    "severity": 3,
+    "description": "lorry crash",
+    "verified": false,
+    "ai_verified": false,
+    "ai_confidence": 0,
+    "ai_analysis": null,
+    "community_verified": false,
+    "timestamp": 1769138873542,
+    "reportedBy": "Current_User",
+    "upvotes": 0,
+    "downvotes": 0,
+    "photo": "/uploads/1769138873528-574261648.jpg",
+    "rejected": true,
+    "rejectedBy": "admin",
+    "rejectionReason": "fake report "
+  },
+  {
+    "id": 6,
+    "type": "construction",
+    "location": [
+      40.706,
+      -73.997291
+    ],
+    "severity": 3,
+    "description": "construction",
+    "verified": true,
+    "ai_verified": false,
+    "ai_confidence": 0,
+    "ai_analysis": null,
+    "community_verified": false,
+    "timestamp": 1769946623268,
+    "reportedBy": "Current_User",
+    "upvotes": 0,
+    "downvotes": 0,
+    "photo": "/uploads/1769946623261-670051.jpg",
+    "verifiedBy": "admin",
+    "verifiedAt": "2026-02-01T11:50:49.120Z"
+  },
+  {
+    "id": 7,
+    "type": "construction",
+    "location": [
+      40.705142,
+      -73.995919
+    ],
+    "severity": 3,
+    "description": "construction",
+    "verified": true,
+    "ai_verified": false,
+    "ai_confidence": 0,
+    "ai_analysis": null,
+    "community_verified": false,
+    "timestamp": 1769946930559,
+    "reportedBy": "Current_User",
+    "upvotes": 0,
+    "downvotes": 0,
+    "photo": "/uploads/1769946930540-187579053.jpg",
+    "verifiedBy": "admin",
+    "verifiedAt": "2026-02-01T11:55:57.718Z"
+  },
+  {
+    "id": 8,
+    "type": "construction",
+    "location": [
+      40.704491,
+      -73.999863
+    ],
+    "severity": 3,
+    "description": "building",
+    "verified": true,
+    "ai_verified": false,
+    "ai_confidence": 0,
+    "ai_analysis": null,
+    "community_verified": false,
+    "timestamp": 1769947671498,
+    "reportedBy": "naninikhil3011@gmail.com",
+    "upvotes": 0,
+    "downvotes": 0,
+    "photo": "/uploads/1769947671492-643255774.jpg",
+    "verifiedBy": "admin",
+    "verifiedAt": "2026-02-01T12:08:15.206Z"
+  }
+]

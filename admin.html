@@ -1,0 +1,3675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPath AI - Admin Dashboard</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #00d4ff;
+            --primary-dark: #0099ff;
+            --secondary: #6366f1;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --dark-lighter: #1e293b;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --sidebar-width: 280px;
+            --sidebar-collapsed: 80px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--dark);
+            min-height: 100vh;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            overflow: hidden;
+        }
+
+        .animated-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(0, 212, 255, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 50%);
+            animation: bgRotate 30s linear infinite;
+        }
+
+        @keyframes bgRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Floating Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Advanced Animations */
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px var(--primary), 0 0 10px var(--primary), 0 0 15px var(--primary); }
+            50% { box-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary), 0 0 30px var(--primary); }
+        }
+        @keyframes ripple {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(4); opacity: 0; }
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        @keyframes slideInFromLeft {
+            0% { transform: translateX(-100%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Utility Classes */
+        .animate-fadeInUp { animation: fadeInUp 0.6s ease forwards; }
+        .animate-fadeInDown { animation: fadeInDown 0.6s ease forwards; }
+        .animate-fadeInLeft { animation: fadeInLeft 0.6s ease forwards; }
+        .animate-fadeInRight { animation: fadeInRight 0.6s ease forwards; }
+        .animate-scaleIn { animation: scaleIn 0.4s ease forwards; }
+        .animate-pulse { animation: pulse 2s infinite; }
+
+        /* Login Page */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            perspective: 1000px;
+        }
+
+        .login-box {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 50px 40px;
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                        0 0 0 1px rgba(255, 255, 255, 0.05);
+            animation: scaleIn 0.5s ease, float-gentle 6s infinite ease-in-out;
+            transform-style: preserve-3d;
+        }
+
+        @keyframes float-gentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .login-box h1 {
+            text-align: center;
+            margin-bottom: 35px;
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-box h1 i {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-right: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid var(--glass-border);
+            border-radius: 14px;
+            background: var(--glass);
+            color: var(--text);
+            font-size: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.15);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 14px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.3);
+        }
+
+        .login-btn:hover::before {
+            left: 100%;
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            opacity: 0;
+        }
+
+        .dashboard.active {
+            display: block;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+            backdrop-filter: blur(20px);
+            padding: 24px 16px;
+            border-right: 1px solid var(--glass-border);
+            z-index: 100;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: slideInFromLeft 0.6s ease;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 4px;
+        }
+
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed);
+        }
+
+        .sidebar.collapsed .logo span,
+        .sidebar.collapsed .nav-menu a span {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 40px;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(99, 102, 241, 0.1));
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.02);
+            border-color: var(--primary);
+        }
+
+        .logo i {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 32px;
+            animation: pulse 2s infinite;
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, var(--text), var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-menu li {
+            margin-bottom: 8px;
+            animation: fadeInLeft 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .nav-menu li:nth-child(1) { animation-delay: 0.1s; }
+        .nav-menu li:nth-child(2) { animation-delay: 0.15s; }
+        .nav-menu li:nth-child(3) { animation-delay: 0.2s; }
+        .nav-menu li:nth-child(4) { animation-delay: 0.25s; }
+        .nav-menu li:nth-child(5) { animation-delay: 0.3s; }
+        .nav-menu li:nth-child(6) { animation-delay: 0.35s; }
+        .nav-menu li:nth-child(7) { animation-delay: 0.4s; }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            font-weight: 500;
+        }
+
+        .nav-menu a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--primary), transparent);
+            opacity: 0;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+        }
+
+        .nav-menu a:hover {
+            color: var(--primary);
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .nav-menu a:hover::before {
+            width: 4px;
+            opacity: 1;
+        }
+
+        .nav-menu a.active {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(99, 102, 241, 0.1));
+            color: var(--primary);
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.2);
+        }
+
+        .nav-menu a.active::before {
+            width: 4px;
+            opacity: 1;
+        }
+
+        .nav-menu a i {
+            width: 22px;
+            text-align: center;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-menu a:hover i {
+            transform: scale(1.2);
+        }
+
+        .nav-menu a span {
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        /* Sidebar Toggle Button */
+        .sidebar-toggle {
+            position: absolute;
+            right: -16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+            z-index: 101;
+        }
+
+        .sidebar-toggle:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .sidebar.collapsed .sidebar-toggle i {
+            transform: rotate(180deg);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+        }
+
+        .sidebar.collapsed ~ .main-content {
+            margin-left: var(--sidebar-collapsed);
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px 25px;
+            background: linear-gradient(135deg, var(--glass), rgba(30, 41, 59, 0.5));
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            animation: fadeInDown 0.5s ease;
+        }
+
+        .header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        #admin-name {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(0, 212, 255, 0.1));
+            border-radius: 12px;
+            font-weight: 600;
+            border: 1px solid var(--glass-border);
+        }
+
+        .logout-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1));
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            color: var(--danger);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(239, 68, 68, 0.2));
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.2);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--glass), rgba(30, 41, 59, 0.5));
+            border-radius: 20px;
+            padding: 28px;
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.15s; }
+        .stat-card:nth-child(3) { animation-delay: 0.2s; }
+        .stat-card:nth-child(4) { animation-delay: 0.25s; }
+        .stat-card:nth-child(5) { animation-delay: 0.3s; }
+        .stat-card:nth-child(6) { animation-delay: 0.35s; }
+        .stat-card:nth-child(7) { animation-delay: 0.4s; }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3),
+                        0 0 0 1px var(--primary);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card:hover::after {
+            opacity: 1;
+        }
+
+        .stat-card .icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin-bottom: 18px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .stat-card:hover .icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .stat-card .icon.pending { 
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1)); 
+            color: var(--warning);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.2);
+        }
+        .stat-card .icon.verified { 
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.1)); 
+            color: var(--success);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2);
+        }
+        .stat-card .icon.rejected { 
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1)); 
+            color: var(--danger);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.2);
+        }
+        .stat-card .icon.total { 
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 212, 255, 0.1)); 
+            color: var(--primary);
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.2);
+        }
+        .stat-card .icon.map { 
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(139, 92, 246, 0.1)); 
+            color: #8b5cf6;
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
+        }
+        .stat-card .icon.ai { 
+            background: linear-gradient(135deg, rgba(251, 146, 60, 0.2), rgba(251, 146, 60, 0.1)); 
+            color: #fb923c;
+            box-shadow: 0 8px 20px rgba(251, 146, 60, 0.2);
+        }
+        .stat-card .icon.resolved { 
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(20, 184, 166, 0.1)); 
+            color: #14b8a6;
+            box-shadow: 0 8px 20px rgba(20, 184, 166, 0.2);
+        }
+
+        .stat-card h3 {
+            font-size: 36px;
+            margin-bottom: 8px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--text), var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-card h3.counting {
+            animation: countUp 0.5s ease forwards;
+        }
+
+        .stat-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            opacity: 0;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        /* Hazards Table */
+        .table-container {
+            background: linear-gradient(135deg, var(--glass), rgba(30, 41, 59, 0.5));
+            border-radius: 20px;
+            padding: 28px;
+            overflow-x: auto;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            animation: fadeInUp 0.6s ease forwards;
+            animation-delay: 0.2s;
+            opacity: 0;
+        }
+
+        .table-container::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: var(--glass);
+            border-radius: 4px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .table-header h3 {
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .table-header h3 i {
+            color: var(--primary);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group select, .filter-group input {
+            padding: 12px 18px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 14px;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .filter-group select:focus, .filter-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+        .filter-group select option {
+            background: var(--dark-lighter);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        th, td {
+            padding: 16px 18px;
+            text-align: left;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            background: transparent;
+            border: none;
+        }
+
+        tbody tr {
+            background: rgba(30, 41, 59, 0.4);
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        tbody tr:hover {
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        tbody tr td:first-child {
+            border-radius: 12px 0 0 12px;
+        }
+
+        tbody tr td:last-child {
+            border-radius: 0 12px 12px 0;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-badge.pending { 
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1)); 
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        .status-badge.pending::before { background: var(--warning); }
+
+        .status-badge.verified { 
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.1)); 
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .status-badge.verified::before { background: var(--success); }
+
+        .status-badge.rejected { 
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1)); 
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .status-badge.rejected::before { background: var(--danger); }
+
+        .action-btn {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-right: 6px;
+            font-size: 13px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.4s ease;
+        }
+
+        .action-btn:active::after {
+            width: 200%;
+            height: 200%;
+            opacity: 0;
+        }
+
+        .action-btn.view { 
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 212, 255, 0.1)); 
+            color: var(--primary);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+        .action-btn.verify { 
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.1)); 
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .action-btn.reject { 
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1)); 
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .action-btn.delete { 
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.05)); 
+            color: #f87171;
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+        .action-btn.resolve { 
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(20, 184, 166, 0.1)); 
+            color: #14b8a6;
+            border: 1px solid rgba(20, 184, 166, 0.3);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            opacity: 0;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeInUp 0.4s ease forwards;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--dark-lighter), var(--dark));
+            border-radius: 24px;
+            padding: 35px;
+            width: 100%;
+            max-width: 650px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+            animation: scaleIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .modal-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .modal-header h3 {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-header h3 i {
+            color: var(--primary);
+        }
+
+        .close-modal {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--text);
+            font-size: 20px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            background: var(--glass);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .detail-row:hover {
+            background: rgba(0, 212, 255, 0.05);
+            transform: translateX(5px);
+        }
+
+        .detail-row label {
+            width: 150px;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .detail-row span {
+            flex: 1;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .hazard-photo {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: 16px;
+            margin: 18px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .hazard-photo:hover {
+            transform: scale(1.02);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .modal-btn.verify-btn {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .modal-btn.reject-btn {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.3);
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .modal-btn.verify-btn:hover {
+            box-shadow: 0 15px 35px rgba(16, 185, 129, 0.4);
+        }
+
+        .modal-btn.reject-btn:hover {
+            box-shadow: 0 15px 35px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Mini Map */
+        #mini-map {
+            height: 220px;
+            border-radius: 16px;
+            margin: 18px 0;
+            border: 2px solid var(--glass-border);
+            overflow: hidden;
+        }
+
+        /* Map Section */
+        #admin-map {
+            height: 550px;
+            border-radius: 20px;
+            margin-top: 24px;
+            border: 2px solid var(--glass-border);
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Rejection Modal */
+        .rejection-reason {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--glass-border);
+            border-radius: 14px;
+            background: var(--glass);
+            color: var(--text);
+            margin-top: 18px;
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .rejection-reason:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.1);
+        }
+
+        /* AI Analysis Section */
+        .ai-analysis {
+            background: linear-gradient(135deg, rgba(251, 146, 60, 0.1), rgba(251, 146, 60, 0.05));
+            border: 1px solid rgba(251, 146, 60, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 18px 0;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .ai-analysis h4 {
+            color: #fb923c;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--glass);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(90deg, var(--success), var(--warning));
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px 30px;
+            color: var(--text-muted);
+        }
+
+        .no-data i {
+            font-size: 70px;
+            margin-bottom: 24px;
+            opacity: 0.5;
+            animation: bounce 2s infinite;
+        }
+
+        .no-data p {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--glass-border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        /* Notification Toast */
+        .notification-toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: 18px 28px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 10000;
+            animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+
+        .notification-toast.success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(5, 150, 105, 0.95));
+            border: 1px solid rgba(16, 185, 129, 0.5);
+        }
+
+        .notification-toast.error {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.95), rgba(220, 38, 38, 0.95));
+            border: 1px solid rgba(239, 68, 68, 0.5);
+        }
+
+        .notification-toast.info {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.95), rgba(37, 99, 235, 0.95));
+            border: 1px solid rgba(59, 130, 246, 0.5);
+        }
+
+        /* Hazard Type Badge */
+        .hazard-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--glass);
+            border-radius: 8px;
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 200;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .mobile-menu-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* Overlay for mobile */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 90;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            :root {
+                --sidebar-width: 260px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .filter-group select, .filter-group input {
+                flex: 1;
+                min-width: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+                z-index: 150;
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .sidebar-toggle {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 80px 20px 20px;
+            }
+
+            .sidebar.collapsed ~ .main-content {
+                margin-left: 0;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+                padding: 15px 20px;
+            }
+
+            .header h2 {
+                font-size: 22px;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+            }
+
+            .stat-card {
+                padding: 20px;
+            }
+
+            .stat-card h3 {
+                font-size: 28px;
+            }
+
+            .stat-card .icon {
+                width: 50px;
+                height: 50px;
+                font-size: 22px;
+            }
+
+            .table-container {
+                padding: 16px;
+                border-radius: 16px;
+            }
+
+            th, td {
+                padding: 12px 10px;
+                font-size: 13px;
+            }
+
+            .action-btn {
+                padding: 8px 10px;
+                font-size: 12px;
+                margin-right: 4px;
+                margin-bottom: 4px;
+            }
+
+            .modal-content {
+                padding: 24px;
+                margin: 15px;
+                max-height: 85vh;
+            }
+
+            .modal-actions {
+                flex-direction: column;
+            }
+
+            .detail-row {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .detail-row label {
+                width: 100%;
+            }
+
+            #admin-map {
+                height: 400px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card {
+                display: flex;
+                align-items: center;
+                gap: 20px;
+            }
+
+            .stat-card .icon {
+                margin-bottom: 0;
+            }
+
+            .stat-card-content {
+                flex: 1;
+            }
+
+            .header h2 {
+                font-size: 20px;
+            }
+
+            #admin-name {
+                padding: 8px 14px;
+                font-size: 13px;
+            }
+
+            .logout-btn {
+                padding: 10px 18px;
+                font-size: 13px;
+            }
+
+            .filter-group {
+                flex-direction: column;
+            }
+
+            .filter-group select, .filter-group input {
+                width: 100%;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 10px 8px;
+            }
+
+            .login-box {
+                padding: 35px 25px;
+            }
+
+            .login-box h1 {
+                font-size: 26px;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .sidebar, .header-actions, .action-btn, .mobile-menu-toggle {
+                display: none !important;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .stat-card {
+                break-inside: avoid;
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus States for Accessibility */
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        /* Skeleton Loading */
+        .skeleton {
+            background: linear-gradient(90deg, var(--glass) 25%, rgba(255,255,255,0.1) 50%, var(--glass) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        .skeleton-text {
+            height: 16px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .skeleton-text.short {
+            width: 60%;
+        }
+
+        .skeleton-card {
+            height: 120px;
+        }
+
+        /* Export Button Styles */
+        .export-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.1));
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            color: var(--success);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .export-btn:hover {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(16, 185, 129, 0.2));
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.2);
+        }
+
+        .export-btn:active {
+            transform: translateY(0);
+        }
+
+        .export-btn i {
+            font-size: 16px;
+        }
+
+        .export-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .export-dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            margin-top: 8px;
+            background: linear-gradient(135deg, var(--dark-lighter), var(--dark));
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            min-width: 200px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            z-index: 100;
+            overflow: hidden;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .export-dropdown-content.show {
+            display: block;
+        }
+
+        .export-dropdown-item {
+            padding: 14px 18px;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .export-dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .export-dropdown-item:hover {
+            background: rgba(0, 212, 255, 0.1);
+            color: var(--primary);
+        }
+
+        .export-dropdown-item i {
+            width: 20px;
+            text-align: center;
+            color: var(--success);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+    
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobile-menu-toggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- Login Page -->
+    <div class="login-container" id="login-page" style="display: none;">
+        <div class="login-box">
+            <h1><i class="fas fa-shield-alt"></i> Admin Access</h1>
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 24px;">Redirecting to login page...</p>
+            <div style="text-align: center;">
+                <div class="loading-spinner"></div>
+            </div>
+            <p style="margin-top: 24px; text-align: center; color: var(--text-muted); font-size: 13px;">
+                <a href="login.html" style="color: var(--primary); text-decoration: none; font-weight: 500; transition: all 0.3s ease;">Click here if not redirected</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <button class="sidebar-toggle" id="sidebar-toggle" title="Toggle Sidebar">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="logo">
+                <i class="fas fa-route"></i>
+                <span>SmartPath AI</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-link active" data-section="overview"><i class="fas fa-chart-pie"></i> <span>Overview</span></a></li>
+                <li><a href="#" class="nav-link" data-section="pending"><i class="fas fa-clock"></i> <span>Pending Review</span></a></li>
+                <li><a href="#" class="nav-link" data-section="all-hazards"><i class="fas fa-exclamation-triangle"></i> <span>All Hazards</span></a></li>
+                <li><a href="#" class="nav-link" data-section="resolved"><i class="fas fa-check-double"></i> <span>Resolved Hazards</span></a></li>
+                <li><a href="#" class="nav-link" data-section="users"><i class="fas fa-users"></i> <span>User Management</span></a></li>
+                <li><a href="#" class="nav-link" data-section="map-view"><i class="fas fa-map-marked-alt"></i> <span>Map View</span></a></li>
+                <li><a href="#" class="nav-link" data-section="settings"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <h2 id="section-title">Dashboard Overview</h2>
+                <div class="header-actions">
+                    <div class="export-dropdown">
+                        <button class="export-btn" onclick="toggleExportDropdown()">
+                            <i class="fas fa-file-excel"></i> Export Data
+                        </button>
+                        <div class="export-dropdown-content" id="export-dropdown">
+                            <div class="export-dropdown-item" onclick="exportAllHazards()">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>All Hazards</span>
+                            </div>
+                            <div class="export-dropdown-item" onclick="exportPendingHazards()">
+                                <i class="fas fa-clock"></i>
+                                <span>Pending Hazards</span>
+                            </div>
+                            <div class="export-dropdown-item" onclick="exportResolvedHazards()">
+                                <i class="fas fa-check-double"></i>
+                                <span>Resolved Hazards</span>
+                            </div>
+                            <div class="export-dropdown-item" onclick="exportUsers()">
+                                <i class="fas fa-users"></i>
+                                <span>User Details</span>
+                            </div>
+                            <div class="export-dropdown-item" onclick="exportAllData()">
+                                <i class="fas fa-database"></i>
+                                <span>Export All (Multi-Sheet)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <span id="admin-name">Admin</span>
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+
+            <!-- Overview Section -->
+            <div class="content-section active" id="overview-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="icon total"><i class="fas fa-clipboard-list"></i></div>
+                        <h3 id="stat-total">0</h3>
+                        <p>Total Reports</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon pending"><i class="fas fa-clock"></i></div>
+                        <h3 id="stat-pending">0</h3>
+                        <p>Pending Review</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon verified"><i class="fas fa-check-circle"></i></div>
+                        <h3 id="stat-verified">0</h3>
+                        <p>Verified</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon rejected"><i class="fas fa-times-circle"></i></div>
+                        <h3 id="stat-rejected">0</h3>
+                        <p>Rejected</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon map"><i class="fas fa-map-pin"></i></div>
+                        <h3 id="stat-map">0</h3>
+                        <p>On Map</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon ai"><i class="fas fa-robot"></i></div>
+                        <h3 id="stat-ai">0</h3>
+                        <p>AI Verified</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon resolved"><i class="fas fa-check-double"></i></div>
+                        <h3 id="stat-resolved">0</h3>
+                        <p>Resolved</p>
+                    </div>
+                </div>
+
+                <!-- Recent Pending -->
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3><i class="fas fa-clock"></i> Recent Pending Reports</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Type</th>
+                                <th>Location</th>
+                                <th>Reported</th>
+                                <th>AI Score</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-pending">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pending Review Section -->
+            <div class="content-section" id="pending-section">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3><i class="fas fa-clock"></i> Pending Hazard Reports</h3>
+                        <div class="filter-group">
+                            <button class="action-btn view" onclick="refreshData()">
+                                <i class="fas fa-sync"></i> Refresh
+                            </button>
+                            <button class="export-btn" onclick="exportPendingHazards()">
+                                <i class="fas fa-file-excel"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Type</th>
+                                <th>Severity</th>
+                                <th>Location</th>
+                                <th>Reporter</th>
+                                <th>AI Verified</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pending-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- All Hazards Section -->
+            <div class="content-section" id="all-hazards-section">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3><i class="fas fa-exclamation-triangle"></i> All Hazard Reports</h3>
+                        <div class="filter-group">
+                            <select id="filter-status">
+                                <option value="">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="verified">Verified</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                            <select id="filter-type">
+                                <option value="">All Types</option>
+                                <option value="accident">Accident</option>
+                                <option value="roadblock">Roadblock</option>
+                                <option value="construction">Construction</option>
+                                <option value="flood">Flood</option>
+                                <option value="pothole">Pothole</option>
+                                <option value="debris">Debris</option>
+                            </select>
+                            <button class="action-btn view" onclick="applyFilters()">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                            <button class="export-btn" onclick="exportAllHazards()">
+                                <i class="fas fa-file-excel"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Type</th>
+                                <th>Severity</th>
+                                <th>Status</th>
+                                <th>Location</th>
+                                <th>Reporter</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-hazards-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Resolved Hazards Section -->
+            <div class="content-section" id="resolved-section">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3><i class="fas fa-check-double"></i> Resolved Hazards Archive</h3>
+                        <div class="filter-group">
+                            <select id="resolved-filter-type">
+                                <option value="">All Types</option>
+                                <option value="accident">Accident</option>
+                                <option value="roadblock">Roadblock</option>
+                                <option value="construction">Construction</option>
+                                <option value="flood">Flood</option>
+                                <option value="pothole">Pothole</option>
+                                <option value="debris">Debris</option>
+                            </select>
+                            <button class="action-btn view" onclick="applyResolvedFilters()">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                            <button class="export-btn" onclick="exportResolvedHazards()">
+                                <i class="fas fa-file-excel"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Type</th>
+                                <th>Severity</th>
+                                <th>Location</th>
+                                <th>Reporter</th>
+                                <th>Resolved By</th>
+                                <th>Resolved At</th>
+                                <th>Duration</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resolved-hazards-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Map View Section -->
+            <div class="content-section" id="map-view-section">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3><i class="fas fa-map-marked-alt"></i> Verified Hazards on Map</h3>
+                        <span id="map-hazard-count">0 hazards displayed</span>
+                    </div>
+                    <div id="admin-map"></div>
+                </div>
+            </div>
+
+            <!-- User Management Section -->
+            <div class="content-section" id="users-section">
+                <div class="stats-grid" style="margin-bottom: 30px;">
+                    <div class="stat-card">
+                        <div class="icon total"><i class="fas fa-users"></i></div>
+                        <h3 id="users-stat-total">0</h3>
+                        <p>Total Users</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon verified"><i class="fas fa-user-check"></i></div>
+                        <h3 id="users-stat-active">0</h3>
+                        <p>Active Users</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon rejected"><i class="fas fa-user-times"></i></div>
+                        <h3 id="users-stat-inactive">0</h3>
+                        <p>Inactive Users</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon pending"><i class="fas fa-user-plus"></i></div>
+                        <h3 id="users-stat-today">0</h3>
+                        <p>New Today</p>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3><i class="fas fa-users"></i> Registered Users</h3>
+                        <div class="filter-group">
+                            <input type="text" id="user-search" placeholder="Search users..." style="width: 200px;">
+                            <select id="user-status-filter">
+                                <option value="">All Status</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                            <button class="action-btn view" onclick="loadUsers()">
+                                <i class="fas fa-sync"></i> Refresh
+                            </button>
+                            <button class="export-btn" onclick="exportUsers()">
+                                <i class="fas fa-file-excel"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                                <th>Last Login</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody">
+                        </tbody>
+                    </table>
+                    <div id="users-no-data" class="no-data" style="display: none;">
+                        <i class="fas fa-users"></i>
+                        <p>No users found</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="content-section" id="settings-section">
+                <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); gap: 30px;">
+                    <!-- Profile Settings Card -->
+                    <div class="table-container" style="animation-delay: 0.1s;">
+                        <div class="table-header" style="margin-bottom: 20px;">
+                            <h3><i class="fas fa-user-edit"></i> Profile Settings</h3>
+                        </div>
+                        <form id="admin-profile-form" onsubmit="updateAdminProfile(event)">
+                            <!-- Username field for legacy admins -->
+                            <div class="form-group" style="margin-bottom: 20px;" id="username-group">
+                                <label style="display: block; margin-bottom: 8px; color: var(--text-muted); font-weight: 500;">Username</label>
+                                <input type="text" id="settings-username" placeholder="Enter username" 
+                                    style="width: 100%; padding: 14px 18px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text); font-size: 15px; transition: all 0.3s ease;">
+                                <small style="color: var(--text-muted); font-size: 12px; margin-top: 5px; display: block;">Used for login</small>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: var(--text-muted); font-weight: 500;">First Name</label>
+                                <input type="text" id="settings-firstname" placeholder="Enter your first name" 
+                                    style="width: 100%; padding: 14px 18px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text); font-size: 15px; transition: all 0.3s ease;">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: var(--text-muted); font-weight: 500;">Last Name</label>
+                                <input type="text" id="settings-lastname" placeholder="Enter your last name" 
+                                    style="width: 100%; padding: 14px 18px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text); font-size: 15px; transition: all 0.3s ease;">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: var(--text-muted); font-weight: 500;">Email Address</label>
+                                <input type="email" id="settings-email" placeholder="Enter your email (for password reset)" 
+                                    style="width: 100%; padding: 14px 18px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text); font-size: 15px; transition: all 0.3s ease;">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 24px;">
+                                <label style="display: block; margin-bottom: 8px; color: var(--text-muted); font-weight: 500;">Phone Number</label>
+                                <input type="tel" id="settings-phone" placeholder="Enter your phone number" 
+                                    style="width: 100%; padding: 14px 18px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text); font-size: 15px; transition: all 0.3s ease;">
+                            </div>
+                            <button type="submit" class="action-btn verify" style="width: 100%; padding: 16px; font-size: 16px; justify-content: center;">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Change Password Card -->
+                    <div class="table-container" style="animation-delay: 0.2s;">
+                        <div class="table-header" style="margin-bottom: 20px;">
+                            <h3><i class="fas fa-lock"></i> Change Password</h3>
+                        </div>
+                        <form id="admin-password-form" onsubmit="updateAdminPassword(event)">
+                            <div class="form-group" style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: var(--text-muted); font-weight: 500;">Current Password</label>
+                                <input type="password" id="settings-current-password" placeholder="Enter current password" required
+                                    style="width: 100%; padding: 14px 18px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text); font-size: 15px; transition: all 0.3s ease;">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: var(--text-muted); font-weight: 500;">New Password</label>
+                                <input type="password" id="settings-new-password" placeholder="Enter new password (min 8 characters)" required minlength="8"
+                                    style="width: 100%; padding: 14px 18px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text); font-size: 15px; transition: all 0.3s ease;">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 24px;">
+                                <label style="display: block; margin-bottom: 8px; color: var(--text-muted); font-weight: 500;">Confirm New Password</label>
+                                <input type="password" id="settings-confirm-password" placeholder="Confirm new password" required
+                                    style="width: 100%; padding: 14px 18px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text); font-size: 15px; transition: all 0.3s ease;">
+                            </div>
+                            <button type="submit" class="action-btn reject" style="width: 100%; padding: 16px; font-size: 16px; justify-content: center; background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1)); color: var(--warning); border-color: rgba(245, 158, 11, 0.3);">
+                                <i class="fas fa-key"></i> Update Password
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Account Info Card -->
+                <div class="table-container" style="margin-top: 30px; animation-delay: 0.3s;">
+                    <div class="table-header" style="margin-bottom: 20px;">
+                        <h3><i class="fas fa-info-circle"></i> Account Information</h3>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                        <div class="detail-row">
+                            <label>User ID:</label>
+                            <span id="settings-user-id">--</span>
+                        </div>
+                        <div class="detail-row">
+                            <label>Account Type:</label>
+                            <span id="settings-account-type" style="color: var(--warning);">Administrator</span>
+                        </div>
+                        <div class="detail-row">
+                            <label>Member Since:</label>
+                            <span id="settings-member-since">--</span>
+                        </div>
+                        <div class="detail-row">
+                            <label>Last Login:</label>
+                            <span id="settings-last-login">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hazard Detail Modal -->
+    <div class="modal" id="hazard-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Hazard Details</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modal-body">
+                <!-- Content loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Rejection Reason Modal -->
+    <div class="modal" id="reject-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-times-circle"></i> Reject Hazard</h3>
+                <button class="close-modal" onclick="closeRejectModal()">&times;</button>
+            </div>
+            <p>Please provide a reason for rejecting this hazard report:</p>
+            <textarea class="rejection-reason" id="rejection-reason" placeholder="Enter rejection reason..."></textarea>
+            <input type="hidden" id="reject-hazard-id">
+            <div class="modal-actions">
+                <button class="modal-btn reject-btn" onclick="confirmReject()">
+                    <i class="fas fa-times"></i> Confirm Rejection
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // API Base URL - dynamically detect the server address
+        const API_BASE = window.location.origin + '/api';
+        let adminMap = null;
+        let miniMap = null;
+        let currentUser = null;
+        let hazards = [];
+
+        // Create floating particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                particle.style.width = (2 + Math.random() * 4) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.opacity = 0.1 + Math.random() * 0.3;
+                
+                // Random colors
+                const colors = ['#00d4ff', '#6366f1', '#10b981', '#8b5cf6'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                container.appendChild(particle);
+            }
+        }
+
+        // Initialize particles
+        createParticles();
+
+        // Sidebar toggle functionality
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('collapsed');
+                localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+            });
+        }
+
+        // Mobile menu toggle
+        if (mobileMenuToggle) {
+            mobileMenuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('mobile-open');
+                sidebarOverlay.classList.toggle('active');
+            });
+        }
+
+        // Close sidebar on overlay click
+        if (sidebarOverlay) {
+            sidebarOverlay.addEventListener('click', () => {
+                sidebar.classList.remove('mobile-open');
+                sidebarOverlay.classList.remove('active');
+            });
+        }
+
+        // Restore sidebar state
+        if (localStorage.getItem('sidebarCollapsed') === 'true') {
+            sidebar.classList.add('collapsed');
+        }
+
+        // Animated counter function
+        function animateCounter(element, target, duration = 1000) {
+            const start = parseInt(element.textContent) || 0;
+            const increment = (target - start) / (duration / 16);
+            let current = start;
+            
+            element.classList.add('counting');
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if ((increment > 0 && current >= target) || (increment < 0 && current <= target)) {
+                    element.textContent = target;
+                    clearInterval(timer);
+                    element.classList.remove('counting');
+                } else {
+                    element.textContent = Math.round(current);
+                }
+            }, 16);
+        }
+
+        // Check admin authentication on page load
+        (function checkAdminAuth() {
+            const adminToken = localStorage.getItem('adminToken');
+            const adminUser = localStorage.getItem('adminUser');
+            
+            if (!adminToken || !adminUser) {
+                // Not logged in as admin, redirect to login page
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            try {
+                currentUser = JSON.parse(adminUser);
+                document.getElementById('admin-name').textContent = currentUser.firstName || currentUser.username || 'Admin';
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('dashboard').classList.add('active');
+                loadDashboard();
+            } catch (e) {
+                console.error('Invalid admin session:', e);
+                localStorage.removeItem('adminToken');
+                localStorage.removeItem('adminUser');
+                window.location.href = 'login.html';
+            }
+        })();
+
+        // Logout with animation
+        function logout() {
+            document.getElementById('dashboard').style.animation = 'fadeInUp 0.3s ease reverse';
+            setTimeout(() => {
+                localStorage.removeItem('adminToken');
+                localStorage.removeItem('adminUser');
+                window.location.href = 'login.html';
+            }, 300);
+        }
+
+        // Navigation with smooth transitions
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const section = link.dataset.section;
+                
+                // Close mobile menu if open
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('mobile-open');
+                    sidebarOverlay.classList.remove('active');
+                }
+                
+                // Update active state with animation
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                
+                // Hide all sections with fade
+                const currentSection = document.querySelector('.content-section.active');
+                if (currentSection) {
+                    currentSection.style.animation = 'fadeInUp 0.3s ease reverse';
+                    setTimeout(() => {
+                        currentSection.classList.remove('active');
+                        currentSection.style.animation = '';
+                        
+                        // Show new section
+                        const newSection = document.getElementById(`${section}-section`);
+                        newSection.classList.add('active');
+                    }, 200);
+                } else {
+                    document.getElementById(`${section}-section`).classList.add('active');
+                }
+                
+                // Update title with animation
+                const titleEl = document.getElementById('section-title');
+                titleEl.style.animation = 'fadeInDown 0.3s ease';
+                const titles = {
+                    'overview': 'Dashboard Overview',
+                    'pending': 'Pending Review',
+                    'all-hazards': 'All Hazard Reports',
+                    'resolved': 'Resolved Hazards Archive',
+                    'users': 'User Management',
+                    'map-view': 'Map View',
+                    'settings': 'Account Settings'
+                };
+                titleEl.textContent = titles[section];
+                setTimeout(() => titleEl.style.animation = '', 300);
+
+                // Initialize map if needed
+                if (section === 'map-view' && !adminMap) {
+                    setTimeout(initAdminMap, 100);
+                }
+
+                // Load users if needed
+                if (section === 'users') {
+                    loadUsers();
+                }
+
+                // Load settings if needed
+                if (section === 'settings') {
+                    loadAdminSettings();
+                }
+            });
+        });
+
+        // Load Dashboard
+        async function loadDashboard() {
+            await loadStats();
+            await loadPendingHazards();
+            await loadAllHazards();
+            await loadResolvedHazards();
+        }
+
+        // Load Statistics with animated counters
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE}/admin/stats`);
+                const stats = await response.json();
+                
+                // Animate stat counters
+                animateCounter(document.getElementById('stat-total'), stats.total || 0);
+                animateCounter(document.getElementById('stat-pending'), stats.pending || 0);
+                animateCounter(document.getElementById('stat-verified'), stats.verified || 0);
+                animateCounter(document.getElementById('stat-rejected'), stats.rejected || 0);
+                animateCounter(document.getElementById('stat-map'), stats.on_map || 0);
+                animateCounter(document.getElementById('stat-ai'), stats.ai_verified || 0);
+                animateCounter(document.getElementById('stat-resolved'), stats.resolved || 0);
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Load Pending Hazards
+        async function loadPendingHazards() {
+            try {
+                const response = await fetch(`${API_BASE}/admin/hazards/pending`);
+                const pendingHazards = await response.json();
+                
+                renderHazardTable('pending-tbody', pendingHazards, true);
+                renderHazardTable('recent-pending', pendingHazards.slice(0, 5), true);
+            } catch (error) {
+                console.error('Error loading pending hazards:', error);
+            }
+        }
+
+        // Load All Hazards
+        async function loadAllHazards() {
+            try {
+                const response = await fetch(`${API_BASE}/admin/hazards`);
+                hazards = await response.json();
+                renderHazardTable('all-hazards-tbody', hazards, false);
+            } catch (error) {
+                console.error('Error loading hazards:', error);
+            }
+        }
+
+        // Render Hazard Table with staggered animations
+        function renderHazardTable(tableId, data, showVerifyButtons) {
+            const tbody = document.getElementById(tableId);
+            
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="no-data">
+                            <i class="fas fa-inbox"></i>
+                            <p>No hazards found</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = data.map((h, index) => `
+                <tr style="animation: fadeInUp 0.4s ease forwards; animation-delay: ${index * 0.05}s; opacity: 0;">
+                    <td><strong>#${h.id}</strong></td>
+                    <td><span class="hazard-type">${getHazardIcon(h.type)} ${h.type}</span></td>
+                    <td>${'⭐'.repeat(h.severity || 3)}</td>
+                    ${!showVerifyButtons ? `<td><span class="status-badge ${h.status}">${h.status}</span></td>` : ''}
+                    <td>${h.latitude.toFixed(4)}, ${h.longitude.toFixed(4)}</td>
+                    <td>${h.reported_by || 'Anonymous'}</td>
+                    ${showVerifyButtons ? `<td>${h.ai_verified ? '<i class="fas fa-robot" style="color:var(--success)"></i> Yes' : '<i class="fas fa-question" style="color:var(--warning)"></i> No'}</td>` : ''}
+                    <td>${formatDate(h.created_at)}</td>
+                    <td>
+                        <button class="action-btn view" onclick="viewHazard(${h.id})" title="View Details">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        ${h.status === 'pending' ? `
+                            <button class="action-btn verify" onclick="verifyHazard(${h.id})" title="Verify">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="action-btn reject" onclick="openRejectModal(${h.id})" title="Reject">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        ` : ''}
+                        <button class="action-btn delete" onclick="deleteHazard(${h.id})" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        ${h.status === 'verified' ? `
+                            <button class="action-btn resolve" onclick="resolveHazard(${h.id})" title="Mark as Resolved">
+                                <i class="fas fa-check-double"></i>
+                            </button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Load Resolved Hazards
+        async function loadResolvedHazards() {
+            try {
+                const response = await fetch(`${API_BASE}/admin/resolved-hazards`);
+                const resolvedHazards = await response.json();
+                renderResolvedHazardTable(resolvedHazards);
+            } catch (error) {
+                console.error('Error loading resolved hazards:', error);
+            }
+        }
+
+        // Render Resolved Hazard Table with staggered animations
+        function renderResolvedHazardTable(data) {
+            const tbody = document.getElementById('resolved-hazards-tbody');
+            
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="no-data">
+                            <i class="fas fa-inbox"></i>
+                            <p>No resolved hazards found</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = data.map((h, index) => `
+                <tr style="animation: fadeInUp 0.4s ease forwards; animation-delay: ${index * 0.05}s; opacity: 0;">
+                    <td><strong>#${h.id}</strong></td>
+                    <td><span class="hazard-type">${getHazardIcon(h.type)} ${h.type}</span></td>
+                    <td>${'⭐'.repeat(h.severity || 3)}</td>
+                    <td>${h.latitude.toFixed(4)}, ${h.longitude.toFixed(4)}</td>
+                    <td>${h.reported_by || 'Anonymous'}</td>
+                    <td style="color: var(--success);">${h.resolved_by || 'System'}</td>
+                    <td>${formatDate(h.resolved_at)}</td>
+                    <td>${h.active_duration ? h.active_duration.toFixed(1) + ' hrs' : 'N/A'}</td>
+                    <td>
+                        <button class="action-btn view" onclick="viewResolvedHazard(${h.id})" title="View Details">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="action-btn verify" onclick="restoreHazard(${h.id})" title="Restore to Active">
+                            <i class="fas fa-undo"></i>
+                        </button>
+                        <button class="action-btn delete" onclick="deleteResolvedHazard(${h.id})" title="Delete Permanently">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Resolve Hazard (from admin panel)
+        async function resolveHazard(id) {
+            const reason = prompt('Reason for marking as resolved:', 'Hazard has been cleared');
+            if (reason === null) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/hazards/${id}/resolve`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        resolved_by: 'Admin',
+                        reason: reason,
+                        notes: ''
+                    })
+                });
+                
+                if (response.ok) {
+                    showNotification('Hazard resolved and archived successfully!', 'success');
+                    await refreshData();
+                } else {
+                    showNotification('Failed to resolve hazard', 'error');
+                }
+            } catch (error) {
+                console.error('Error resolving hazard:', error);
+                showNotification('Error resolving hazard', 'error');
+            }
+        }
+
+        // View Resolved Hazard Details
+        async function viewResolvedHazard(id) {
+            try {
+                const response = await fetch(`${API_BASE}/admin/resolved-hazards/${id}`);
+                const hazard = await response.json();
+                
+                const modalBody = document.getElementById('modal-body');
+                modalBody.innerHTML = `
+                    <div class="detail-row">
+                        <label>Archive ID:</label>
+                        <span>#${hazard.id}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Original ID:</label>
+                        <span>#${hazard.original_id || 'N/A'}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Type:</label>
+                        <span>${getHazardIcon(hazard.type)} ${hazard.type}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Severity:</label>
+                        <span>${'⭐'.repeat(hazard.severity || 3)} (${hazard.severity}/5)</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Location:</label>
+                        <span>${hazard.latitude.toFixed(6)}, ${hazard.longitude.toFixed(6)}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Description:</label>
+                        <span>${hazard.description || 'No description provided'}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Reporter:</label>
+                        <span>${hazard.reported_by || 'Anonymous'}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Originally Reported:</label>
+                        <span>${formatDate(hazard.original_created_at)}</span>
+                    </div>
+                    <hr style="border-color: rgba(255,255,255,0.1); margin: 15px 0;">
+                    <div class="detail-row">
+                        <label>Resolved By:</label>
+                        <span style="color: #20c997;">${hazard.resolved_by || 'System'}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Resolved At:</label>
+                        <span>${formatDate(hazard.resolved_at)}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Resolution Reason:</label>
+                        <span>${hazard.resolution_reason || 'Not specified'}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Active Duration:</label>
+                        <span>${hazard.active_duration ? hazard.active_duration.toFixed(2) + ' hours' : 'N/A'}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Votes:</label>
+                        <span>👍 ${hazard.upvotes || 0} | 👎 ${hazard.downvotes || 0}</span>
+                    </div>
+                    ${hazard.ai_verified ? `
+                    <div class="detail-row">
+                        <label>AI Confidence:</label>
+                        <span>${(hazard.ai_confidence * 100).toFixed(0)}%</span>
+                    </div>
+                    ` : ''}
+                    
+                    ${hazard.photo_path ? `
+                        <img src="${hazard.photo_path}" class="hazard-photo" alt="Hazard Photo">
+                    ` : ''}
+                `;
+                
+                document.getElementById('hazard-modal').classList.add('active');
+            } catch (error) {
+                console.error('Error loading resolved hazard:', error);
+                showNotification('Error loading hazard details', 'error');
+            }
+        }
+
+        // Restore Hazard to Active
+        async function restoreHazard(id) {
+            if (!confirm('Are you sure you want to restore this hazard back to active? It will appear on the map again.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/resolved-hazards/${id}/restore`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ admin_user: 'Admin' })
+                });
+                
+                if (response.ok) {
+                    showNotification('Hazard restored to active successfully!', 'success');
+                    await refreshData();
+                } else {
+                    showNotification('Failed to restore hazard', 'error');
+                }
+            } catch (error) {
+                console.error('Error restoring hazard:', error);
+                showNotification('Error restoring hazard', 'error');
+            }
+        }
+
+        // Delete Resolved Hazard Permanently
+        async function deleteResolvedHazard(id) {
+            if (!confirm('Are you sure you want to permanently delete this resolved hazard? This action cannot be undone.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/resolved-hazards/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    showNotification('Resolved hazard deleted permanently!', 'success');
+                    await loadResolvedHazards();
+                    await loadStats();
+                } else {
+                    showNotification('Failed to delete resolved hazard', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting resolved hazard:', error);
+                showNotification('Error deleting resolved hazard', 'error');
+            }
+        }
+
+        // Apply Resolved Filters
+        async function applyResolvedFilters() {
+            try {
+                const type = document.getElementById('resolved-filter-type').value;
+                let url = `${API_BASE}/admin/resolved-hazards`;
+                if (type) {
+                    url += `?type=${type}`;
+                }
+                
+                const response = await fetch(url);
+                const resolvedHazards = await response.json();
+                renderResolvedHazardTable(resolvedHazards);
+            } catch (error) {
+                console.error('Error applying filters:', error);
+            }
+        }
+
+        // Refresh all data
+        async function refreshData() {
+            await loadStats();
+            await loadPendingHazards();
+            await loadAllHazards();
+            await loadResolvedHazards();
+        }
+
+        // Helper Functions
+        function getHazardIcon(type) {
+            const icons = {
+                'accident': '🚗',
+                'roadblock': '🚧',
+                'construction': '🏗️',
+                'flood': '🌊',
+                'pothole': '🕳️',
+                'debris': '🪨',
+                'traffic_jam': '🚦',
+                'other': '⚠️'
+            };
+            return icons[type] || '⚠️';
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return 'N/A';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+        }
+
+        // View Hazard Details
+        async function viewHazard(id) {
+            try {
+                const response = await fetch(`${API_BASE}/admin/hazards/${id}`);
+                const hazard = await response.json();
+                
+                const modalBody = document.getElementById('modal-body');
+                modalBody.innerHTML = `
+                    <div class="detail-row">
+                        <label>ID:</label>
+                        <span>#${hazard.id}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Type:</label>
+                        <span>${getHazardIcon(hazard.type)} ${hazard.type}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Status:</label>
+                        <span class="status-badge ${hazard.status}">${hazard.status}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Severity:</label>
+                        <span>${'⭐'.repeat(hazard.severity || 3)} (${hazard.severity}/5)</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Location:</label>
+                        <span>${hazard.latitude.toFixed(6)}, ${hazard.longitude.toFixed(6)}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Description:</label>
+                        <span>${hazard.description || 'No description provided'}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Reporter:</label>
+                        <span>${hazard.reported_by || 'Anonymous'}</span>
+                    </div>
+                    <div class="detail-row">
+                        <label>Reported At:</label>
+                        <span>${formatDate(hazard.created_at)}</span>
+                    </div>
+                    
+                    ${hazard.photo_path ? `
+                        <img src="${hazard.photo_path}" class="hazard-photo" alt="Hazard Photo">
+                    ` : ''}
+                    
+                    <div id="mini-map"></div>
+                    
+                    ${hazard.ai_verified || hazard.ai_confidence > 0 ? `
+                        <div class="ai-analysis">
+                            <h4><i class="fas fa-robot"></i> AI Analysis</h4>
+                            <div class="detail-row">
+                                <label>AI Verified:</label>
+                                <span>${hazard.ai_verified ? 'Yes ✓' : 'No'}</span>
+                            </div>
+                            <div class="detail-row">
+                                <label>Confidence:</label>
+                                <span>${(hazard.ai_confidence * 100).toFixed(1)}%</span>
+                            </div>
+                            ${hazard.ai_predicted_type ? `
+                                <div class="detail-row">
+                                    <label>Predicted Type:</label>
+                                    <span>${hazard.ai_predicted_type}</span>
+                                </div>
+                            ` : ''}
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${hazard.ai_confidence * 100}%; background: ${hazard.ai_confidence > 0.7 ? '#28a745' : hazard.ai_confidence > 0.4 ? '#ffc107' : '#dc3545'}"></div>
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    ${hazard.status === 'pending' ? `
+                        <div class="modal-actions">
+                            <button class="modal-btn verify-btn" onclick="verifyHazard(${hazard.id}); closeModal();">
+                                <i class="fas fa-check"></i> Verify & Add to Map
+                            </button>
+                            <button class="modal-btn reject-btn" onclick="closeModal(); openRejectModal(${hazard.id});">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                        </div>
+                    ` : ''}
+                    
+                    ${hazard.status === 'rejected' && hazard.rejection_reason ? `
+                        <div style="background: rgba(220, 53, 69, 0.1); padding: 15px; border-radius: 10px; margin-top: 15px;">
+                            <strong style="color: #dc3545;">Rejection Reason:</strong>
+                            <p>${hazard.rejection_reason}</p>
+                        </div>
+                    ` : ''}
+                `;
+                
+                document.getElementById('hazard-modal').classList.add('active');
+                
+                // Initialize mini map
+                setTimeout(() => {
+                    if (miniMap) miniMap.remove();
+                    miniMap = L.map('mini-map').setView([hazard.latitude, hazard.longitude], 15);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(miniMap);
+                    L.marker([hazard.latitude, hazard.longitude]).addTo(miniMap)
+                        .bindPopup(`${getHazardIcon(hazard.type)} ${hazard.type}`);
+                }, 100);
+                
+            } catch (error) {
+                console.error('Error loading hazard:', error);
+                alert('Error loading hazard details');
+            }
+        }
+
+        // Close Modal with animation
+        function closeModal() {
+            const modal = document.getElementById('hazard-modal');
+            modal.style.animation = 'fadeInUp 0.3s ease reverse';
+            setTimeout(() => {
+                modal.classList.remove('active');
+                modal.style.animation = '';
+                if (miniMap) {
+                    miniMap.remove();
+                    miniMap = null;
+                }
+            }, 300);
+        }
+
+        // Verify Hazard
+        async function verifyHazard(id) {
+            if (!confirm('Are you sure you want to verify this hazard and add it to the map?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/hazards/${id}/verify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ admin: currentUser?.username || 'admin' })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('Hazard verified and added to map!');
+                    loadDashboard();
+                }
+            } catch (error) {
+                console.error('Error verifying hazard:', error);
+                alert('Error verifying hazard');
+            }
+        }
+
+        // Open Reject Modal with animation
+        function openRejectModal(id) {
+            document.getElementById('reject-hazard-id').value = id;
+            document.getElementById('rejection-reason').value = '';
+            const modal = document.getElementById('reject-modal');
+            modal.classList.add('active');
+        }
+
+        // Close Reject Modal with animation
+        function closeRejectModal() {
+            const modal = document.getElementById('reject-modal');
+            modal.style.animation = 'fadeInUp 0.3s ease reverse';
+            setTimeout(() => {
+                modal.classList.remove('active');
+                modal.style.animation = '';
+            }, 300);
+        }
+
+        // Confirm Rejection
+        async function confirmReject() {
+            const id = document.getElementById('reject-hazard-id').value;
+            const reason = document.getElementById('rejection-reason').value;
+            
+            if (!reason.trim()) {
+                alert('Please provide a rejection reason');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/hazards/${id}/reject`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        admin: currentUser?.username || 'admin',
+                        reason: reason
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('Hazard rejected');
+                    closeRejectModal();
+                    loadDashboard();
+                }
+            } catch (error) {
+                console.error('Error rejecting hazard:', error);
+                alert('Error rejecting hazard');
+            }
+        }
+
+        // Delete Hazard
+        async function deleteHazard(id) {
+            if (!confirm('Are you sure you want to permanently delete this hazard report?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/hazards/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('Hazard deleted');
+                    loadDashboard();
+                }
+            } catch (error) {
+                console.error('Error deleting hazard:', error);
+                alert('Error deleting hazard');
+            }
+        }
+
+        // Apply Filters
+        function applyFilters() {
+            const status = document.getElementById('filter-status').value;
+            const type = document.getElementById('filter-type').value;
+            
+            let filtered = hazards;
+            
+            if (status) {
+                filtered = filtered.filter(h => h.status === status);
+            }
+            
+            if (type) {
+                filtered = filtered.filter(h => h.type === type);
+            }
+            
+            renderHazardTable('all-hazards-tbody', filtered, false);
+        }
+
+        // Initialize Admin Map
+        async function initAdminMap() {
+            if (adminMap) adminMap.remove();
+            
+            adminMap = L.map('admin-map').setView([17.4065, 78.4772], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(adminMap);
+
+            // Load verified hazards
+            try {
+                const response = await fetch(`${API_BASE}/admin/hazards/verified`);
+                const verifiedHazards = await response.json();
+                
+                document.getElementById('map-hazard-count').textContent = `${verifiedHazards.length} hazards displayed`;
+                
+                verifiedHazards.forEach(h => {
+                    const marker = L.marker([h.latitude, h.longitude]).addTo(adminMap);
+                    marker.bindPopup(`
+                        <strong>${getHazardIcon(h.type)} ${h.type}</strong><br>
+                        Severity: ${'⭐'.repeat(h.severity || 3)}<br>
+                        ${h.description || ''}<br>
+                        <small>ID: #${h.id}</small>
+                    `);
+                });
+            } catch (error) {
+                console.error('Error loading map hazards:', error);
+            }
+        }
+
+        // Show notification toast with enhanced animation
+        function showNotification(message, type = 'info') {
+            // Remove existing notification if any
+            const existing = document.querySelector('.notification-toast');
+            if (existing) {
+                existing.style.animation = 'slideOut 0.3s ease forwards';
+                setTimeout(() => existing.remove(), 300);
+            }
+
+            const toast = document.createElement('div');
+            toast.className = `notification-toast ${type}`;
+            toast.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-times-circle' : 'fa-info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(toast);
+
+            // Auto remove after 4 seconds with smooth animation
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards';
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
+
+        // Close modals on outside click with animation
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.animation = 'fadeInUp 0.3s ease reverse';
+                setTimeout(() => {
+                    e.target.classList.remove('active');
+                    e.target.style.animation = '';
+                }, 300);
+            }
+        });
+
+        // Handle window resize for mobile menu
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                sidebar.classList.remove('mobile-open');
+                sidebarOverlay.classList.remove('active');
+            }
+        });
+
+        // ==================== USER MANAGEMENT FUNCTIONS ====================
+
+        // Load Users with animated stats
+        async function loadUsers() {
+            try {
+                const search = document.getElementById('user-search')?.value || '';
+                const status = document.getElementById('user-status-filter')?.value || '';
+                
+                // Load user stats with animation
+                const statsResponse = await fetch(`${API_BASE}/admin/users/stats`);
+                const stats = await statsResponse.json();
+                
+                animateCounter(document.getElementById('users-stat-total'), stats.total || 0);
+                animateCounter(document.getElementById('users-stat-active'), stats.active || 0);
+                animateCounter(document.getElementById('users-stat-inactive'), stats.inactive || 0);
+                animateCounter(document.getElementById('users-stat-today'), stats.today || 0);
+                
+                // Load users list
+                let url = `${API_BASE}/admin/users?`;
+                if (search) url += `search=${encodeURIComponent(search)}&`;
+                if (status) url += `status=${status}&`;
+                
+                const response = await fetch(url);
+                const users = await response.json();
+                
+                const tbody = document.getElementById('users-tbody');
+                const noData = document.getElementById('users-no-data');
+                
+                if (users.length === 0) {
+                    tbody.innerHTML = '';
+                    noData.style.display = 'block';
+                    return;
+                }
+                
+                noData.style.display = 'none';
+                tbody.innerHTML = users.map((user, index) => `
+                    <tr style="animation: fadeInUp 0.4s ease forwards; animation-delay: ${index * 0.05}s; opacity: 0;">
+                        <td><strong>#${user.id}</strong></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 40px; height: 40px; border-radius: 12px; background: ${user.is_admin ? 'linear-gradient(135deg, var(--warning), #fb923c)' : 'linear-gradient(135deg, var(--primary), var(--secondary))'}; display: flex; align-items: center; justify-content: center; color: ${user.is_admin ? 'var(--dark)' : '#fff'}; font-weight: bold; font-size: 14px; box-shadow: 0 4px 15px ${user.is_admin ? 'rgba(245, 158, 11, 0.3)' : 'rgba(0, 212, 255, 0.3)'};">
+                                    ${user.is_admin ? '<i class="fas fa-shield-alt"></i>' : user.first_name.charAt(0) + user.last_name.charAt(0)}
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600;">${user.first_name} ${user.last_name}</div>
+                                    ${user.is_admin ? '<small style="color: var(--warning); font-weight: 500;"><i class="fas fa-crown"></i> Admin</small>' : ''}
+                                </div>
+                            </div>
+                        </td>
+                        <td>${user.email}</td>
+                        <td>${user.phone}</td>
+                        <td>
+                            <span class="status-badge ${user.is_active ? 'verified' : 'rejected'}">
+                                ${user.is_active ? 'Active' : 'Inactive'}
+                            </span>
+                        </td>
+                        <td>${user.last_login ? formatDate(user.last_login) : '<span style="color: var(--text-muted);">Never</span>'}</td>
+                        <td>${formatDate(user.created_at)}</td>
+                        <td>
+                            <button class="action-btn ${user.is_admin ? 'reject' : 'verify'}" onclick="toggleAdminStatus(${user.id}, ${!user.is_admin})" title="${user.is_admin ? 'Remove Admin' : 'Make Admin'}">
+                                <i class="fas ${user.is_admin ? 'fa-user-minus' : 'fa-user-shield'}"></i>
+                            </button>
+                            <button class="action-btn ${user.is_active ? 'reject' : 'verify'}" onclick="toggleUserStatus(${user.id}, ${!user.is_active})" title="${user.is_active ? 'Deactivate' : 'Activate'}">
+                                <i class="fas ${user.is_active ? 'fa-ban' : 'fa-check'}"></i>
+                            </button>
+                            <button class="action-btn delete" onclick="deleteUser(${user.id})" title="Delete User">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Error loading users:', error);
+                document.getElementById('users-tbody').innerHTML = '';
+                document.getElementById('users-no-data').style.display = 'block';
+            }
+        }
+
+        // Toggle User Status
+        async function toggleUserStatus(userId, activate) {
+            const action = activate ? 'activate' : 'deactivate';
+            if (!confirm(`Are you sure you want to ${action} this user?`)) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/users/${userId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ is_active: activate })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    showNotification(`User ${action}d successfully!`, 'success');
+                    loadUsers();
+                }
+            } catch (error) {
+                console.error('Error updating user status:', error);
+                showNotification('Error updating user status', 'error');
+            }
+        }
+
+        // Toggle Admin Status
+        async function toggleAdminStatus(userId, makeAdmin) {
+            const action = makeAdmin ? 'grant admin privileges to' : 'remove admin privileges from';
+            if (!confirm(`Are you sure you want to ${action} this user?`)) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/users/${userId}/admin`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ isAdmin: makeAdmin })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    showNotification(makeAdmin ? 'User is now an admin!' : 'Admin privileges removed!', 'success');
+                    loadUsers();
+                }
+            } catch (error) {
+                console.error('Error updating admin status:', error);
+                showNotification('Error updating admin status', 'error');
+            }
+        }
+
+        // Delete User
+        async function deleteUser(userId) {
+            if (!confirm('Are you sure you want to permanently delete this user? This action cannot be undone.')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/users/${userId}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('User deleted successfully!', 'success');
+                    loadUsers();
+                }
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                showNotification('Error deleting user', 'error');
+            }
+        }
+
+        // User search event listener
+        document.getElementById('user-search')?.addEventListener('input', debounce(loadUsers, 500));
+        document.getElementById('user-status-filter')?.addEventListener('change', loadUsers);
+
+        // Debounce function for search
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // ==================== EXCEL EXPORT FUNCTIONS ====================
+
+        // Toggle export dropdown
+        function toggleExportDropdown() {
+            const dropdown = document.getElementById('export-dropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('export-dropdown');
+            const exportBtn = e.target.closest('.export-dropdown');
+            if (!exportBtn && dropdown) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        // Format date for Excel
+        function formatDateForExcel(dateStr) {
+            if (!dateStr) return 'N/A';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US') + ' ' + date.toLocaleTimeString('en-US');
+        }
+
+        // Export All Hazards to Excel
+        async function exportAllHazards() {
+            try {
+                showNotification('Preparing export...', 'info');
+                const response = await fetch(`${API_BASE}/admin/hazards`);
+                const data = await response.json();
+
+                if (!data || data.length === 0) {
+                    showNotification('No hazards data to export', 'error');
+                    return;
+                }
+
+                const exportData = data.map(h => ({
+                    'ID': h.id,
+                    'Type': h.type,
+                    'Status': h.status,
+                    'Severity': h.severity || 3,
+                    'Latitude': h.latitude,
+                    'Longitude': h.longitude,
+                    'Description': h.description || 'N/A',
+                    'Reporter': h.reported_by || 'Anonymous',
+                    'AI Verified': h.ai_verified ? 'Yes' : 'No',
+                    'AI Confidence': h.ai_confidence ? (h.ai_confidence * 100).toFixed(1) + '%' : 'N/A',
+                    'Upvotes': h.upvotes || 0,
+                    'Downvotes': h.downvotes || 0,
+                    'Created At': formatDateForExcel(h.created_at),
+                    'Updated At': formatDateForExcel(h.updated_at)
+                }));
+
+                downloadExcel(exportData, 'All_Hazards_Report');
+                showNotification(`Exported ${data.length} hazards successfully!`, 'success');
+            } catch (error) {
+                console.error('Export error:', error);
+                showNotification('Error exporting hazards', 'error');
+            }
+        }
+
+        // Export Pending Hazards to Excel
+        async function exportPendingHazards() {
+            try {
+                showNotification('Preparing export...', 'info');
+                const response = await fetch(`${API_BASE}/admin/hazards/pending`);
+                const data = await response.json();
+
+                if (!data || data.length === 0) {
+                    showNotification('No pending hazards to export', 'error');
+                    return;
+                }
+
+                const exportData = data.map(h => ({
+                    'ID': h.id,
+                    'Type': h.type,
+                    'Severity': h.severity || 3,
+                    'Latitude': h.latitude,
+                    'Longitude': h.longitude,
+                    'Description': h.description || 'N/A',
+                    'Reporter': h.reported_by || 'Anonymous',
+                    'AI Verified': h.ai_verified ? 'Yes' : 'No',
+                    'AI Confidence': h.ai_confidence ? (h.ai_confidence * 100).toFixed(1) + '%' : 'N/A',
+                    'Created At': formatDateForExcel(h.created_at)
+                }));
+
+                downloadExcel(exportData, 'Pending_Hazards_Report');
+                showNotification(`Exported ${data.length} pending hazards successfully!`, 'success');
+            } catch (error) {
+                console.error('Export error:', error);
+                showNotification('Error exporting pending hazards', 'error');
+            }
+        }
+
+        // Export Resolved Hazards to Excel
+        async function exportResolvedHazards() {
+            try {
+                showNotification('Preparing export...', 'info');
+                const response = await fetch(`${API_BASE}/admin/resolved-hazards`);
+                const data = await response.json();
+
+                if (!data || data.length === 0) {
+                    showNotification('No resolved hazards to export', 'error');
+                    return;
+                }
+
+                const exportData = data.map(h => ({
+                    'ID': h.id,
+                    'Original ID': h.original_id || 'N/A',
+                    'Type': h.type,
+                    'Severity': h.severity || 3,
+                    'Latitude': h.latitude,
+                    'Longitude': h.longitude,
+                    'Description': h.description || 'N/A',
+                    'Reporter': h.reported_by || 'Anonymous',
+                    'Resolved By': h.resolved_by || 'System',
+                    'Resolution Reason': h.resolution_reason || 'N/A',
+                    'Active Duration (hrs)': h.active_duration ? h.active_duration.toFixed(2) : 'N/A',
+                    'Originally Created': formatDateForExcel(h.original_created_at),
+                    'Resolved At': formatDateForExcel(h.resolved_at)
+                }));
+
+                downloadExcel(exportData, 'Resolved_Hazards_Report');
+                showNotification(`Exported ${data.length} resolved hazards successfully!`, 'success');
+            } catch (error) {
+                console.error('Export error:', error);
+                showNotification('Error exporting resolved hazards', 'error');
+            }
+        }
+
+        // Export Users to Excel
+        async function exportUsers() {
+            try {
+                showNotification('Preparing export...', 'info');
+                const response = await fetch(`${API_BASE}/admin/users`);
+                const data = await response.json();
+
+                if (!data || data.length === 0) {
+                    showNotification('No users to export', 'error');
+                    return;
+                }
+
+                const exportData = data.map(u => ({
+                    'ID': u.id,
+                    'First Name': u.first_name,
+                    'Last Name': u.last_name,
+                    'Email': u.email,
+                    'Phone': u.phone,
+                    'Status': u.is_active ? 'Active' : 'Inactive',
+                    'Is Admin': u.is_admin ? 'Yes' : 'No',
+                    'Last Login': u.last_login ? formatDateForExcel(u.last_login) : 'Never',
+                    'Joined': formatDateForExcel(u.created_at)
+                }));
+
+                downloadExcel(exportData, 'User_Details_Report');
+                showNotification(`Exported ${data.length} users successfully!`, 'success');
+            } catch (error) {
+                console.error('Export error:', error);
+                showNotification('Error exporting users', 'error');
+            }
+        }
+
+        // Export All Data to Multi-Sheet Excel
+        async function exportAllData() {
+            try {
+                showNotification('Preparing comprehensive export...', 'info');
+
+                // Fetch all data
+                const [hazardsRes, pendingRes, resolvedRes, usersRes] = await Promise.all([
+                    fetch(`${API_BASE}/admin/hazards`),
+                    fetch(`${API_BASE}/admin/hazards/pending`),
+                    fetch(`${API_BASE}/admin/resolved-hazards`),
+                    fetch(`${API_BASE}/admin/users`)
+                ]);
+
+                const [allHazards, pendingHazards, resolvedHazards, users] = await Promise.all([
+                    hazardsRes.json(),
+                    pendingRes.json(),
+                    resolvedRes.json(),
+                    usersRes.json()
+                ]);
+
+                // Create workbook with multiple sheets
+                const wb = XLSX.utils.book_new();
+
+                // All Hazards Sheet
+                if (allHazards && allHazards.length > 0) {
+                    const hazardsData = allHazards.map(h => ({
+                        'ID': h.id,
+                        'Type': h.type,
+                        'Status': h.status,
+                        'Severity': h.severity || 3,
+                        'Latitude': h.latitude,
+                        'Longitude': h.longitude,
+                        'Description': h.description || 'N/A',
+                        'Reporter': h.reported_by || 'Anonymous',
+                        'AI Verified': h.ai_verified ? 'Yes' : 'No',
+                        'AI Confidence': h.ai_confidence ? (h.ai_confidence * 100).toFixed(1) + '%' : 'N/A',
+                        'Created At': formatDateForExcel(h.created_at)
+                    }));
+                    const ws1 = XLSX.utils.json_to_sheet(hazardsData);
+                    XLSX.utils.book_append_sheet(wb, ws1, 'All Hazards');
+                }
+
+                // Pending Hazards Sheet
+                if (pendingHazards && pendingHazards.length > 0) {
+                    const pendingData = pendingHazards.map(h => ({
+                        'ID': h.id,
+                        'Type': h.type,
+                        'Severity': h.severity || 3,
+                        'Latitude': h.latitude,
+                        'Longitude': h.longitude,
+                        'Description': h.description || 'N/A',
+                        'Reporter': h.reported_by || 'Anonymous',
+                        'AI Verified': h.ai_verified ? 'Yes' : 'No',
+                        'Created At': formatDateForExcel(h.created_at)
+                    }));
+                    const ws2 = XLSX.utils.json_to_sheet(pendingData);
+                    XLSX.utils.book_append_sheet(wb, ws2, 'Pending Hazards');
+                }
+
+                // Resolved Hazards Sheet
+                if (resolvedHazards && resolvedHazards.length > 0) {
+                    const resolvedData = resolvedHazards.map(h => ({
+                        'ID': h.id,
+                        'Type': h.type,
+                        'Severity': h.severity || 3,
+                        'Latitude': h.latitude,
+                        'Longitude': h.longitude,
+                        'Reporter': h.reported_by || 'Anonymous',
+                        'Resolved By': h.resolved_by || 'System',
+                        'Resolution Reason': h.resolution_reason || 'N/A',
+                        'Active Duration (hrs)': h.active_duration ? h.active_duration.toFixed(2) : 'N/A',
+                        'Resolved At': formatDateForExcel(h.resolved_at)
+                    }));
+                    const ws3 = XLSX.utils.json_to_sheet(resolvedData);
+                    XLSX.utils.book_append_sheet(wb, ws3, 'Resolved Hazards');
+                }
+
+                // Users Sheet
+                if (users && users.length > 0) {
+                    const usersData = users.map(u => ({
+                        'ID': u.id,
+                        'First Name': u.first_name,
+                        'Last Name': u.last_name,
+                        'Email': u.email,
+                        'Phone': u.phone,
+                        'Status': u.is_active ? 'Active' : 'Inactive',
+                        'Is Admin': u.is_admin ? 'Yes' : 'No',
+                        'Last Login': u.last_login ? formatDateForExcel(u.last_login) : 'Never',
+                        'Joined': formatDateForExcel(u.created_at)
+                    }));
+                    const ws4 = XLSX.utils.json_to_sheet(usersData);
+                    XLSX.utils.book_append_sheet(wb, ws4, 'Users');
+                }
+
+                // Generate filename with date
+                const today = new Date();
+                const dateStr = today.toISOString().split('T')[0];
+                const filename = `SmartPath_Complete_Report_${dateStr}.xlsx`;
+
+                // Download the file
+                XLSX.writeFile(wb, filename);
+                showNotification('Complete data export downloaded successfully!', 'success');
+            } catch (error) {
+                console.error('Export error:', error);
+                showNotification('Error exporting complete data', 'error');
+            }
+        }
+
+        // Helper function to download Excel file
+        function downloadExcel(data, filename) {
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Data');
+
+            // Auto-size columns
+            const colWidths = Object.keys(data[0] || {}).map(key => ({
+                wch: Math.max(key.length, ...data.map(row => String(row[key] || '').length)) + 2
+            }));
+            ws['!cols'] = colWidths;
+
+            // Generate filename with date
+            const today = new Date();
+            const dateStr = today.toISOString().split('T')[0];
+            const fullFilename = `${filename}_${dateStr}.xlsx`;
+
+            // Download the file
+            XLSX.writeFile(wb, fullFilename);
+        }
+
+        // ==================== ADMIN SETTINGS FUNCTIONS ====================
+
+        // Load admin settings
+        async function loadAdminSettings() {
+            try {
+                // Check if this is a legacy admin (no id) or app user admin (has id)
+                if (!currentUser) {
+                    showNotification('Please log in to access settings', 'error');
+                    return;
+                }
+
+                const usernameGroup = document.getElementById('username-group');
+
+                if (currentUser.isLegacyAdmin || !currentUser.id) {
+                    // Legacy admin - show username field, load profile from admin API
+                    usernameGroup.style.display = 'block';
+                    
+                    try {
+                        const response = await fetch(`${API_BASE}/admin/profile/${currentUser.username}`);
+                        if (response.ok) {
+                            const admin = await response.json();
+                            
+                            // Enable form fields for legacy admin
+                            document.getElementById('settings-username').disabled = false;
+                            document.getElementById('settings-firstname').style.display = 'none';
+                            document.getElementById('settings-firstname').parentElement.style.display = 'none';
+                            document.getElementById('settings-lastname').style.display = 'none';
+                            document.getElementById('settings-lastname').parentElement.style.display = 'none';
+                            document.getElementById('settings-email').disabled = false;
+                            document.getElementById('settings-phone').style.display = 'none';
+                            document.getElementById('settings-phone').parentElement.style.display = 'none';
+                            
+                            // Populate form fields
+                            document.getElementById('settings-username').value = admin.username || '';
+                            document.getElementById('settings-email').value = admin.email || '';
+                            
+                            // Populate account info
+                            document.getElementById('settings-user-id').textContent = '#' + admin.id;
+                            document.getElementById('settings-account-type').textContent = 'System Administrator (' + (admin.role || 'admin') + ')';
+                            document.getElementById('settings-member-since').textContent = admin.created_at ? formatDate(admin.created_at) : '--';
+                            document.getElementById('settings-last-login').textContent = 'Current Session';
+                        } else {
+                            // Fallback to basic info
+                            document.getElementById('settings-username').value = currentUser.username || 'Admin';
+                            document.getElementById('settings-email').value = currentUser.email || '';
+                            document.getElementById('settings-user-id').textContent = 'Legacy Admin';
+                            document.getElementById('settings-account-type').textContent = 'System Administrator';
+                        }
+                    } catch (error) {
+                        console.error('Error loading legacy admin profile:', error);
+                        document.getElementById('settings-username').value = currentUser.username || 'Admin';
+                    }
+                    return;
+                }
+
+                // App user admin - hide username field, load full profile
+                usernameGroup.style.display = 'none';
+                document.getElementById('settings-firstname').style.display = '';
+                document.getElementById('settings-firstname').parentElement.style.display = '';
+                document.getElementById('settings-lastname').style.display = '';
+                document.getElementById('settings-lastname').parentElement.style.display = '';
+                document.getElementById('settings-phone').style.display = '';
+                document.getElementById('settings-phone').parentElement.style.display = '';
+                
+                const response = await fetch(`${API_BASE}/users/${currentUser.id}/profile`);
+                if (response.ok) {
+                    const user = await response.json();
+                    
+                    // Enable form fields
+                    document.getElementById('settings-firstname').disabled = false;
+                    document.getElementById('settings-lastname').disabled = false;
+                    document.getElementById('settings-email').disabled = false;
+                    document.getElementById('settings-phone').disabled = false;
+                    
+                    // Populate form fields
+                    document.getElementById('settings-firstname').value = user.first_name || '';
+                    document.getElementById('settings-lastname').value = user.last_name || '';
+                    document.getElementById('settings-email').value = user.email || '';
+                    document.getElementById('settings-phone').value = user.phone || '';
+                    
+                    // Populate account info
+                    document.getElementById('settings-user-id').textContent = '#' + user.id;
+                    document.getElementById('settings-account-type').textContent = user.is_admin ? 'Administrator' : 'User';
+                    document.getElementById('settings-member-since').textContent = user.created_at ? formatDate(user.created_at) : '--';
+                    document.getElementById('settings-last-login').textContent = user.last_login ? formatDate(user.last_login) : 'Never';
+                } else {
+                    showNotification('Failed to load profile settings', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading settings:', error);
+                showNotification('Error loading settings', 'error');
+            }
+        }
+
+        // Update admin profile
+        async function updateAdminProfile(event) {
+            event.preventDefault();
+            
+            if (!currentUser) {
+                showNotification('Please log in to update profile', 'error');
+                return;
+            }
+
+            // Check if this is a legacy admin
+            if (currentUser.isLegacyAdmin || !currentUser.id) {
+                // Legacy admin profile update
+                const newUsername = document.getElementById('settings-username').value.trim();
+                const email = document.getElementById('settings-email').value.trim();
+
+                if (!newUsername) {
+                    showNotification('Username is required', 'error');
+                    return;
+                }
+
+                if (newUsername.length < 3) {
+                    showNotification('Username must be at least 3 characters', 'error');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${API_BASE}/admin/profile/${currentUser.username}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            newUsername: newUsername,
+                            email: email
+                        })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (response.ok && result.success) {
+                        // Update local storage with new user data
+                        const updatedUser = { ...currentUser, username: result.admin.username, email: result.admin.email };
+                        localStorage.setItem('adminUser', JSON.stringify(updatedUser));
+                        currentUser = updatedUser;
+                        
+                        // Update header name
+                        document.getElementById('admin-name').textContent = result.admin.username || 'Admin';
+                        
+                        showNotification('Profile updated successfully!', 'success');
+                    } else {
+                        showNotification(result.error || 'Failed to update profile', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error updating profile:', error);
+                    showNotification('Error updating profile', 'error');
+                }
+                return;
+            }
+
+            // App user admin profile update
+            const firstName = document.getElementById('settings-firstname').value.trim();
+            const lastName = document.getElementById('settings-lastname').value.trim();
+            const email = document.getElementById('settings-email').value.trim();
+            const phone = document.getElementById('settings-phone').value.trim();
+
+            if (!firstName || !lastName || !email || !phone) {
+                showNotification('Please fill in all fields', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/users/${currentUser.id}/profile`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        first_name: firstName,
+                        last_name: lastName,
+                        email: email,
+                        phone: phone
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    // Update local storage with new user data
+                    const updatedUser = { ...currentUser, ...result.user, firstName: result.user.first_name, lastName: result.user.last_name };
+                    localStorage.setItem('adminUser', JSON.stringify(updatedUser));
+                    currentUser = updatedUser;
+                    
+                    // Update header name
+                    document.getElementById('admin-name').textContent = result.user.first_name || 'Admin';
+                    
+                    showNotification('Profile updated successfully!', 'success');
+                } else {
+                    showNotification(result.error || 'Failed to update profile', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                showNotification('Error updating profile', 'error');
+            }
+        }
+
+        // Update admin password
+        async function updateAdminPassword(event) {
+            event.preventDefault();
+            
+            if (!currentUser) {
+                showNotification('Please log in to change password', 'error');
+                return;
+            }
+
+            if (!currentUser.id) {
+                showNotification('Unable to change password. Please log out and log in again.', 'error');
+                return;
+            }
+
+            const currentPassword = document.getElementById('settings-current-password').value;
+            const newPassword = document.getElementById('settings-new-password').value;
+            const confirmPassword = document.getElementById('settings-confirm-password').value;
+
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                showNotification('Please fill in all password fields', 'error');
+                return;
+            }
+
+            if (newPassword.length < 8) {
+                showNotification('New password must be at least 8 characters', 'error');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showNotification('New passwords do not match', 'error');
+                return;
+            }
+
+            try {
+                // Use correct endpoint based on user type
+                const endpoint = currentUser.isLegacyAdmin 
+                    ? `${API_BASE}/admins/${currentUser.id}/password`
+                    : `${API_BASE}/users/${currentUser.id}/password`;
+                    
+                const response = await fetch(endpoint, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        currentPassword: currentPassword,
+                        newPassword: newPassword
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    showNotification('Password changed successfully!', 'success');
+                    // Clear form
+                    document.getElementById('settings-current-password').value = '';
+                    document.getElementById('settings-new-password').value = '';
+                    document.getElementById('settings-confirm-password').value = '';
+                } else {
+                    showNotification(result.error || 'Failed to change password', 'error');
+                }
+            } catch (error) {
+                console.error('Error changing password:', error);
+                showNotification('Error changing password', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

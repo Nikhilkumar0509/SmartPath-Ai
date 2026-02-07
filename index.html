@@ -1,0 +1,5383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPath AI - Intelligent Navigation</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+    <style>
+        /* ========== CSS VARIABLES - ADMIN PANEL THEME ========== */
+        :root {
+            --primary: #00d4ff;
+            --primary-dark: #0099ff;
+            --secondary: #6366f1;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --dark-lighter: #1e293b;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary-gradient: linear-gradient(135deg, #00d4ff, #0099ff);
+            --accent-gradient: linear-gradient(135deg, #ffd700, #ff9500);
+            --danger-gradient: linear-gradient(135deg, #ff6363, #ff4757);
+            --success-gradient: linear-gradient(135deg, #28a745, #20c997);
+            --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --shadow-glow: 0 4px 20px rgba(0, 212, 255, 0.3);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --border-radius-lg: 20px;
+            --border-radius-md: 14px;
+            --border-radius-sm: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--dark);
+            min-height: 100vh;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* ========== ANIMATED BACKGROUND ========== */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            overflow: hidden;
+        }
+
+        .animated-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(0, 212, 255, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 50%);
+            animation: bgRotate 30s linear infinite;
+        }
+
+        @keyframes bgRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ========== FLOATING PARTICLES ========== */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: floatParticle 15s infinite ease-in-out;
+        }
+
+        @keyframes floatParticle {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* ========== ADVANCED KEYFRAME ANIMATIONS ========== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.3); }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes slideInFromBottom {
+            from { opacity: 0; transform: translateY(100%); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(0, 212, 255, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.8), 0 0 40px rgba(0, 212, 255, 0.4); }
+        }
+        @keyframes ripple {
+            to { transform: scale(4); opacity: 0; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.1); }
+        }
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(300px) rotate(720deg); opacity: 0; }
+        }
+        @keyframes slideInDown {
+            from { opacity: 0; transform: translate(-50%, -100%); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes morphGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        @keyframes numberPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); color: #ffd700; }
+            100% { transform: scale(1); }
+        }
+        @keyframes successPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(40, 167, 69, 0); }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes wobble {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+        
+        /* Ripple effect for buttons */
+        .ripple {
+            position: relative;
+            overflow: hidden;
+        }
+        .ripple::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.3) 10%, transparent 10.01%);
+            background-repeat: no-repeat;
+            background-position: 50%;
+            transform: scale(10, 10);
+            opacity: 0;
+            transition: transform 0.5s, opacity 1s;
+        }
+        .ripple:active::after {
+            transform: scale(0, 0);
+            opacity: 0.3;
+            transition: 0s;
+        }
+
+        /* ========== GLOBAL RESPONSIVE IMPROVEMENTS ========== */
+        html {
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            overscroll-behavior-y: contain;
+            background: transparent !important;
+            padding: 0 !important;
+        }
+
+        /* ========== ENHANCED CONTAINER & LAYOUT ========== */
+        .container {
+            max-width: 100% !important;
+            margin: 0 !important;
+            background: transparent !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ========== ENHANCED HEADER ========== */
+        header {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98)) !important;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 20px 30px !important;
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky !important;
+            top: 0;
+            z-index: 1000;
+            animation: fadeInDown 0.6s ease forwards;
+        }
+
+        header::before {
+            display: none !important;
+        }
+
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 1800px;
+            margin: 0 auto;
+            text-align: left !important;
+            width: 100%;
+        }
+
+        .header-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-content h1 {
+            font-size: 1.8rem !important;
+            margin: 0 !important;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            animation: fadeInLeft 0.5s ease forwards;
+        }
+
+        .header-content h1 i {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.6rem;
+            animation: pulse 2s infinite;
+        }
+
+        .subtitle {
+            display: none !important;
+        }
+
+        .header-stats {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(135deg, var(--glass), rgba(30, 41, 59, 0.5));
+            padding: 12px 20px;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            animation: fadeInUp 0.6s ease 0.2s both;
+        }
+
+        .header-stats .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .header-stats .stat-item:hover {
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .header-stats .stat-item i {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        .header-stats .stat-item .stat-value {
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* ========== ENHANCED MAIN CONTENT ========== */
+        .main-content {
+            display: flex;
+            flex: 1;
+            padding: 25px;
+            gap: 25px;
+            max-width: 1800px;
+            margin: 0 auto;
+            width: 100%;
+            animation: fadeInUp 0.6s ease 0.3s both;
+        }
+
+        /* ========== ENHANCED NAVIGATION PANEL ========== */
+        .navigation-panel {
+            width: 420px;
+            min-width: 380px;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98)) !important;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px !important;
+            padding: 0 !important;
+            border: 1px solid var(--glass-border) !important;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+            overflow: visible;
+            display: flex;
+            flex-direction: column;
+            height: fit-content;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .navigation-panel:hover {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 
+                        0 0 0 1px var(--primary) !important;
+        }
+
+        .panel-header {
+            padding: 24px 24px 20px;
+            border-bottom: 1px solid var(--glass-border);
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(99, 102, 241, 0.05));
+        }
+
+        .panel-header h2 {
+            color: var(--text);
+            font-size: 1.3rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+        }
+
+        .panel-header h2 i {
+            color: var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        .route-inputs {
+            padding: 24px;
+            overflow: visible;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            animation: fadeInLeft 0.5s ease backwards;
+        }
+
+        .input-group:nth-child(1) { animation-delay: 0.1s; }
+        .input-group:nth-child(2) { animation-delay: 0.15s; }
+        .input-group:nth-child(3) { animation-delay: 0.2s; }
+
+        .input-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #94a3b8 !important;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group label i {
+            color: #00d4ff !important;
+            font-size: 0.9rem;
+        }
+
+        .input-group input,
+        .input-with-action input {
+            width: 100%;
+            padding: 16px 18px;
+            background: rgba(15, 23, 42, 0.8) !important;
+            border: 2px solid rgba(255, 255, 255, 0.15) !important;
+            border-radius: 14px;
+            color: #f8fafc !important;
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .input-group input:hover,
+        .input-with-action input:hover {
+            border-color: rgba(0, 212, 255, 0.5) !important;
+            background: rgba(15, 23, 42, 0.9) !important;
+        }
+
+        .input-group input:focus,
+        .input-with-action input:focus {
+            outline: none;
+            border-color: #00d4ff !important;
+            box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.2);
+            background: rgba(0, 212, 255, 0.1) !important;
+        }
+
+        .input-group input::placeholder {
+            color: #94a3b8 !important;
+        }
+
+        .input-with-action {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-with-action .btn-icon {
+            min-width: 50px;
+            height: 54px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 14px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .input-with-action .btn-icon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.3);
+        }
+
+        /* ========== ENHANCED ROUTE OPTIONS ========== */
+        .route-options {
+            margin: 20px 0;
+        }
+
+        .route-options .option {
+            margin-bottom: 12px;
+            animation: fadeInLeft 0.5s ease backwards;
+        }
+
+        .route-options .option:nth-child(1) { animation-delay: 0.25s; }
+        .route-options .option:nth-child(2) { animation-delay: 0.3s; }
+        .route-options .option:nth-child(3) { animation-delay: 0.35s; }
+
+        .route-options .option label {
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.6) !important;
+            border: 2px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .route-options .option label:hover {
+            border-color: #00d4ff !important;
+            background: rgba(0, 212, 255, 0.08) !important;
+            transform: translateX(5px);
+        }
+
+        .route-options .option input:checked + label {
+            border-color: #00d4ff !important;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(99, 102, 241, 0.15)) !important;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.25);
+        }
+
+        .route-options .option label span {
+            font-weight: 600;
+            color: #f8fafc !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .route-options .option label small {
+            color: #94a3b8 !important;
+            font-size: 0.8rem;
+            margin-top: 4px;
+            margin-left: 28px;
+        }
+
+        .route-options .option label i {
+            color: #00d4ff !important;
+            font-size: 1rem;
+        }
+
+        .route-options .option input {
+            display: none;
+        }
+
+        /* ========== ENHANCED BUTTONS ========== */
+        .btn-primary,
+        .btn-large,
+        #calculateRoute {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary)) !important;
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease 0.4s both;
+        }
+
+        .btn-primary::before,
+        #calculateRoute::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary:hover,
+        #calculateRoute:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-primary:hover::before,
+        #calculateRoute:hover::before {
+            left: 100%;
+        }
+
+        .btn-success,
+        #startNavigation {
+            background: linear-gradient(135deg, var(--success), #059669) !important;
+        }
+
+        .btn-success:hover,
+        #startNavigation:hover {
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-warning,
+        #reportObstacleBtn {
+            background: linear-gradient(135deg, var(--warning), #d97706) !important;
+        }
+
+        .btn-warning:hover,
+        #reportObstacleBtn:hover {
+            box-shadow: 0 20px 40px rgba(245, 158, 11, 0.3);
+        }
+
+        /* ========== ENHANCED ROUTE DETAILS ========== */
+        .route-details {
+            background: linear-gradient(135deg, var(--glass), rgba(30, 41, 59, 0.5)) !important;
+            border-radius: 20px !important;
+            padding: 24px !important;
+            margin: 20px 0;
+            border: 1px solid var(--glass-border) !important;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .route-details h3 {
+            color: var(--primary);
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .detail-item {
+            background: var(--glass);
+            padding: 16px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+
+        .detail-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .detail-item i {
+            font-size: 1.3rem;
+            color: var(--primary);
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-item .label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-item .value {
+            display: block;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .obstacles-alert {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.05)) !important;
+            border: 1px solid rgba(16, 185, 129, 0.3) !important;
+            color: var(--success) !important;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+        }
+
+        /* ========== ENHANCED OBSTACLES FEED ========== */
+        .obstacles-feed {
+            padding: 20px 24px;
+            border-top: 1px solid var(--glass-border);
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.1));
+        }
+
+        .obstacles-feed h3 {
+            color: var(--text);
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .obstacles-feed h3 i {
+            color: var(--warning);
+        }
+
+        #obstaclesList {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        #obstaclesList::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        #obstaclesList::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #obstaclesList::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 3px;
+        }
+
+        .obstacle-item {
+            background: var(--glass);
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+            animation: fadeInLeft 0.4s ease backwards;
+        }
+
+        .obstacle-item:hover {
+            border-color: var(--warning);
+            transform: translateX(5px);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        /* ========== ENHANCED MAP SECTION ========== */
+        .map-section {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98)) !important;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px !important;
+            overflow: hidden;
+            border: 1px solid var(--glass-border) !important;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+            position: relative;
+            min-height: 500px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .map-section:hover {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 
+                        0 0 0 1px var(--primary) !important;
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+            border-radius: 24px;
+        }
+
+        .map-controls {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .map-controls .btn-control {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .map-controls .btn-control:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: scale(1.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .map-controls .btn-control.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-color: transparent;
+        }
+
+        /* ========== ENHANCED LIVE NAVIGATION ========== */
+        .live-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid var(--glass-border);
+            z-index: 1000;
+            animation: slideInFromBottom 0.5s ease;
+        }
+
+        .live-nav .nav-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .live-nav .nav-header i {
+            animation: spin 3s linear infinite;
+        }
+
+        /* Touch-friendly interactive elements */
+        button, .clickable {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* Enhanced User Info Styles */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            padding: 8px 16px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d4ff, #0099ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .user-avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 212, 255, 0.5);
+        }
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+        .user-name {
+            font-weight: 600;
+            color: #fff;
+            font-size: 14px;
+            line-height: 1.2;
+        }
+        .user-email {
+            font-size: 11px;
+            color: rgba(255,255,255,0.6);
+        }
+        .logout-btn {
+            padding: 10px 18px;
+            background: linear-gradient(135deg, rgba(255, 99, 99, 0.2), rgba(255, 99, 99, 0.1));
+            border: 1px solid rgba(255, 99, 99, 0.4);
+            border-radius: 25px;
+            color: #ff6363;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .logout-btn:hover {
+            background: linear-gradient(135deg, rgba(255, 99, 99, 0.4), rgba(255, 99, 99, 0.2));
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 99, 99, 0.3);
+        }
+        .profile-btn {
+            padding: 10px 18px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.25), rgba(0, 212, 255, 0.1));
+            border: 1px solid rgba(0, 212, 255, 0.4);
+            border-radius: 25px;
+            color: #00d4ff;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .profile-btn:hover {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.4), rgba(0, 212, 255, 0.2));
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        }
+        /* Credit Points Badge in Header */
+        .header-credits {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, #ffd700, #ff9500);
+            padding: 6px 14px;
+            border-radius: 20px;
+            color: #000;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+        }
+        .header-credits:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.5);
+        }
+        .header-credits i {
+            font-size: 14px;
+        }
+        /* User Dashboard Modal - Advanced Responsive Design */
+        .dashboard-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .dashboard-modal.active {
+            display: flex;
+        }
+        .dashboard-content {
+            background: linear-gradient(145deg, #0d1b2a 0%, #1b263b 50%, #0d1b2a 100%);
+            border-radius: 28px;
+            padding: 0;
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6), 0 0 40px rgba(0, 212, 255, 0.1);
+            animation: slideUp 0.4s ease;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(0, 212, 255, 0.3) transparent;
+        }
+        .dashboard-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        .dashboard-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .dashboard-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 212, 255, 0.3);
+            border-radius: 3px;
+        }
+        .dashboard-header {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099ff 50%, #00d4ff 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 5s ease infinite;
+            padding: 35px 25px;
+            text-align: center;
+            border-radius: 28px 28px 0 0;
+            position: relative;
+            overflow: hidden;
+        }
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .dashboard-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: rotate 20s linear infinite;
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .dashboard-header .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .dashboard-header .close-btn:hover {
+            background: rgba(255,255,255,0.35);
+            transform: rotate(90deg);
+        }
+        .dashboard-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 32px;
+            font-weight: bold;
+            color: #fff;
+            border: 3px solid rgba(255,255,255,0.4);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 5;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .dashboard-header h2 {
+            color: #fff;
+            margin: 0 0 4px;
+            font-size: 22px;
+            font-weight: 700;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 5;
+        }
+        .dashboard-header p {
+            color: rgba(255,255,255,0.9);
+            margin: 0;
+            font-size: 13px;
+            position: relative;
+            z-index: 5;
+        }
+        .dashboard-body {
+            padding: 25px;
+        }
+        .info-section {
+            margin-bottom: 22px;
+        }
+        .info-section h3 {
+            color: #00d4ff;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+        .info-section h3 i {
+            font-size: 14px;
+        }
+        .info-item {
+            display: flex;
+            align-items: center;
+            padding: 14px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+            border-radius: 14px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: fadeInLeft 0.4s ease backwards;
+            position: relative;
+            overflow: hidden;
+        }
+        .info-item:nth-child(1) { animation-delay: 0.1s; }
+        .info-item:nth-child(2) { animation-delay: 0.15s; }
+        .info-item:nth-child(3) { animation-delay: 0.2s; }
+        .info-item:nth-child(4) { animation-delay: 0.25s; }
+        .info-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, #00d4ff, #0099ff);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+        .info-item:hover {
+            background: linear-gradient(135deg, rgba(0,212,255,0.12) 0%, rgba(0,212,255,0.03) 100%);
+            border-color: rgba(0,212,255,0.25);
+            transform: translateX(8px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.15);
+        }
+        .info-item:hover::before {
+            transform: scaleY(1);
+        }
+        .info-item:hover i {
+            transform: scale(1.1) rotate(5deg);
+        }
+        .info-item i {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(0, 212, 255, 0.05));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00d4ff;
+            margin-right: 14px;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .info-item .info-content {
+            flex: 1;
+            min-width: 0;
+        }
+        .info-item .info-label {
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .info-item .info-value {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .stat-box {
+            background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
+            border-radius: 18px;
+            padding: 20px 14px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease backwards;
+        }
+        .stat-box:nth-child(1) { animation-delay: 0.1s; }
+        .stat-box:nth-child(2) { animation-delay: 0.2s; }
+        .stat-box:nth-child(3) { animation-delay: 0.3s; }
+        .stat-box:nth-child(4) { animation-delay: 0.4s; }
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: currentColor;
+            opacity: 0;
+            transform: scaleX(0);
+            transition: all 0.4s ease;
+        }
+        .stat-box::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 0%, currentColor, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .stat-box:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: rgba(255,255,255,0.2);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.4);
+        }
+        .stat-box:hover::before {
+            transform: scaleX(1);
+            opacity: 0.8;
+        }
+        .stat-box:hover::after {
+            opacity: 0.05;
+        }
+        .stat-box:hover i {
+            animation: bounceIn 0.5s ease;
+        }
+        .stat-box i {
+            font-size: 22px;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .stat-box.routes { color: #00d4ff; }
+        .stat-box.reports { color: #ffc107; }
+        .stat-box.saved { color: #28a745; }
+        .stat-box.distance { color: #e91e63; }
+        .stat-box.credits { color: #ffd700; }
+        .stat-box .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+            line-height: 1;
+        }
+        .stat-box .stat-label {
+            font-size: 10px;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        /* Credit Points Display - Enhanced */
+        .credits-banner {
+            background: linear-gradient(135deg, #ffd700 0%, #ff9500 25%, #ff6b00 50%, #ff9500 75%, #ffd700 100%);
+            background-size: 400% 400%;
+            animation: morphGradient 6s ease infinite;
+            border-radius: 20px;
+            padding: 22px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 40px rgba(255, 149, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+            position: relative;
+            overflow: hidden;
+            transform: translateZ(0);
+        }
+        .credits-banner::before {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            width: 300%;
+            height: 300%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 40%);
+            animation: rotate 12s linear infinite;
+        }
+        .credits-banner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmerSlide 3s ease-in-out infinite;
+        }
+        @keyframes shimmerSlide {
+            0% { left: -100%; }
+            100% { left: 200%; }
+        }
+        .credits-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            z-index: 5;
+        }
+        .credits-icon {
+            width: 52px;
+            height: 52px;
+            background: rgba(255,255,255,0.25);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .credits-text h4 {
+            margin: 0;
+            font-size: 14px;
+            color: rgba(0,0,0,0.7);
+        }
+        .credits-text .points {
+            font-size: 32px;
+            font-weight: bold;
+            color: #000;
+            margin: 0;
+        }
+        .btn-redeem {
+            background: linear-gradient(135deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.35) 100%);
+            color: #000;
+            border: 2px solid rgba(0,0,0,0.1);
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            z-index: 5;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+        }
+        .btn-redeem::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .btn-redeem:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        .btn-redeem:hover {
+            background: linear-gradient(135deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.45) 100%);
+            transform: scale(1.08) translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .btn-redeem:active {
+            transform: scale(0.98);
+        }
+        .btn-redeem i {
+            font-size: 16px;
+            animation: float 2s ease-in-out infinite;
+        }
+        /* Gift Cards Section */
+        .gift-cards-section {
+            display: none;
+        }
+        .gift-cards-section.active {
+            display: block;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .section-header h3 {
+            color: #ffd700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-back {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+        }
+        .btn-back:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .gift-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            max-height: 350px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        .gift-cards-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+        .gift-cards-grid::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+            border-radius: 3px;
+        }
+        .gift-cards-grid::-webkit-scrollbar-thumb {
+            background: rgba(255, 215, 0, 0.3);
+            border-radius: 3px;
+        }
+        .gift-cards-grid::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 215, 0, 0.5);
+        }
+        .gift-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.03) 100%);
+            border-radius: 18px;
+            padding: 20px 16px;
+            border: 1px solid rgba(255,255,255,0.12);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease backwards;
+        }
+        .gift-card:nth-child(1) { animation-delay: 0.1s; }
+        .gift-card:nth-child(2) { animation-delay: 0.15s; }
+        .gift-card:nth-child(3) { animation-delay: 0.2s; }
+        .gift-card:nth-child(4) { animation-delay: 0.25s; }
+        .gift-card:nth-child(5) { animation-delay: 0.3s; }
+        .gift-card:nth-child(6) { animation-delay: 0.35s; }
+        .gift-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ffd700, #ff8c00, transparent);
+            transition: left 0.5s ease;
+        }
+        .gift-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255,215,0,0.15) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .gift-card:hover {
+            border-color: #ffd700;
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(255, 215, 0, 0.3), 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .gift-card:hover::before {
+            left: 100%;
+        }
+        .gift-card:hover::after {
+            opacity: 1;
+        }
+        .gift-card:active {
+            transform: translateY(-4px) scale(0.98);
+        }
+        .gift-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .gift-card.disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+        .gift-card.disabled::before {
+            display: none;
+        }
+        .gift-card-icon {
+            width: 100px;
+            height: 55px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: auto;
+            margin-right: auto;
+            background: rgba(255,255,255,0.9);
+            border-radius: 10px;
+            padding: 8px;
+        }
+        .gift-card-icon img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .gift-card-icon.fallback {
+            font-size: 40px;
+            background: transparent;
+        }
+        .gift-card-name {
+            color: #fff;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 5px;
+            line-height: 1.3;
+        }
+        .gift-card-brand {
+            color: rgba(255,255,255,0.6);
+            font-size: 11px;
+            margin-bottom: 10px;
+        }
+        .gift-card-value {
+            color: #28a745;
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        .gift-card-points {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #000;
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .gift-card.disabled .gift-card-points {
+            background: rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.5);
+        }
+        .gift-card.disabled .gift-card-icon img {
+            filter: grayscale(100%) opacity(0.5);
+        }
+        /* Redemption Success Modal */
+        .redeem-success {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999999;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+        }
+        .redeem-success.active {
+            display: flex;
+            animation: fadeIn 0.4s ease;
+        }
+        .redeem-success.active .success-content {
+            animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        .success-content {
+            background: linear-gradient(145deg, #1a1a2e 0%, #16213e 50%, #0d1b2a 100%);
+            border-radius: 28px;
+            padding: 45px 35px;
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            border: 2px solid #ffd700;
+            box-shadow: 0 30px 80px rgba(255, 215, 0, 0.2), 0 0 0 1px rgba(255, 215, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .success-content::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 50%);
+            animation: rotate 20s linear infinite;
+            pointer-events: none;
+        }
+        .success-icon {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 50%, #17a2b8 100%);
+            background-size: 200% 200%;
+            animation: morphGradient 3s ease infinite, heartbeat 1.5s ease-in-out infinite;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 42px;
+            color: #fff;
+            box-shadow: 0 10px 40px rgba(40, 167, 69, 0.4);
+            position: relative;
+            z-index: 1;
+        }
+        .success-content h2 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+        .success-content p {
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 20px;
+        }
+        .redemption-code {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px dashed #ffd700;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .redemption-code label {
+            display: block;
+            color: #ffd700;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        .redemption-code .code {
+            font-size: 20px;
+            font-weight: bold;
+            color: #fff;
+            letter-spacing: 2px;
+        }
+        .btn-copy-code {
+            background: #ffd700;
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .btn-close-success {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+        .dashboard-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .dashboard-actions button {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-edit {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+            border: 1px solid rgba(0, 212, 255, 0.5) !important;
+        }
+        .btn-edit:hover {
+            background: rgba(0, 212, 255, 0.3);
+        }
+        .btn-logout-dash {
+            background: rgba(255, 99, 99, 0.2);
+            color: #ff6363;
+            border: 1px solid rgba(255, 99, 99, 0.5) !important;
+        }
+        .btn-logout-dash:hover {
+            background: rgba(255, 99, 99, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Profile Photo Edit Styles */
+        .dashboard-avatar-container {
+            position: relative;
+            display: inline-block;
+            margin: 0 auto 12px;
+        }
+        .dashboard-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #fff;
+            border: 3px solid rgba(255,255,255,0.4);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 5;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .dashboard-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .avatar-edit-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #ffd700, #ff9500);
+            border: 2px solid #fff;
+            border-radius: 50%;
+            color: #000;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(255, 149, 0, 0.4);
+        }
+        .avatar-edit-btn:hover {
+            transform: scale(1.15) rotate(15deg);
+            box-shadow: 0 6px 20px rgba(255, 149, 0, 0.5);
+        }
+        .avatar-edit-btn input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .dashboard-avatar.uploading::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .avatar-upload-progress {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.6);
+            border-radius: 50%;
+            z-index: 6;
+        }
+        .avatar-upload-progress.active {
+            display: flex;
+        }
+        .avatar-upload-progress i {
+            font-size: 24px;
+            color: #fff;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Transaction History Styles */
+        .transaction-history-section {
+            display: none;
+        }
+        .transaction-history-section.active {
+            display: block;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        /* User Settings Section Styles */
+        .user-settings-section {
+            animation: fadeInUp 0.4s ease;
+        }
+        .user-settings-section input:focus {
+            outline: none;
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15);
+        }
+        .user-settings-section button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        .user-settings-section button[type="submit"]:active {
+            transform: translateY(0);
+        }
+
+        .transaction-list {
+            max-height: 350px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        .transaction-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .transaction-list::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+            border-radius: 3px;
+        }
+        .transaction-list::-webkit-scrollbar-thumb {
+            background: rgba(0, 212, 255, 0.3);
+            border-radius: 3px;
+        }
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            padding: 14px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+            border-radius: 14px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeInLeft 0.4s ease backwards;
+        }
+        .transaction-item:hover {
+            background: linear-gradient(135deg, rgba(0,212,255,0.1) 0%, rgba(0,212,255,0.03) 100%);
+            border-color: rgba(0,212,255,0.2);
+            transform: translateX(5px);
+        }
+        .transaction-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 14px;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .transaction-icon.earned {
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.2), rgba(40, 167, 69, 0.1));
+            color: #28a745;
+        }
+        .transaction-icon.redeemed {
+            background: linear-gradient(135deg, rgba(255, 99, 99, 0.2), rgba(255, 99, 99, 0.1));
+            color: #ff6363;
+        }
+        .transaction-icon.bonus {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.1));
+            color: #ffd700;
+        }
+        .transaction-details {
+            flex: 1;
+            min-width: 0;
+        }
+        .transaction-title {
+            font-weight: 600;
+            color: #fff;
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
+        .transaction-date {
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+        }
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 16px;
+            text-align: right;
+        }
+        .transaction-amount.positive {
+            color: #28a745;
+        }
+        .transaction-amount.positive::before {
+            content: '+';
+        }
+        .transaction-amount.negative {
+            color: #ff6363;
+        }
+        .transaction-amount.negative::before {
+            content: '-';
+        }
+        .no-transactions {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255,255,255,0.5);
+        }
+        .no-transactions i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        .no-transactions p {
+            font-size: 14px;
+        }
+        .btn-view-history {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(0, 212, 255, 0.05));
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            color: #00d4ff;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        .btn-view-history:hover {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.25), rgba(0, 212, 255, 0.1));
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.2);
+        }
+        .transaction-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .transaction-tab {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: rgba(255,255,255,0.6);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        .transaction-tab:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        .transaction-tab.active {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 212, 255, 0.1));
+            border-color: rgba(0, 212, 255, 0.4);
+            color: #00d4ff;
+        }
+        /* Earn Points Info Banner */
+        .earn-points-banner {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.08) 0%, rgba(255, 215, 0, 0.02) 100%);
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            margin-top: 5px;
+        }
+        .earn-points-banner p {
+            margin: 0;
+            color: rgba(255,255,255,0.85);
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            line-height: 1.4;
+        }
+        .earn-points-banner i {
+            color: #ffd700;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .earn-points-banner strong {
+            color: #ffd700;
+        }
+        
+        /* ========== ADVANCED RESPONSIVE BREAKPOINTS ========== */
+        
+        /* Extra Large Desktop */
+        @media (min-width: 1600px) {
+            .main-content {
+                padding: 30px 40px;
+            }
+            .navigation-panel {
+                width: 420px;
+            }
+        }
+
+        /* Large Desktop */
+        @media (max-width: 1400px) {
+            .main-content {
+                padding: 20px;
+                gap: 20px;
+            }
+            .navigation-panel {
+                width: 360px;
+                min-width: 300px;
+            }
+        }
+        
+        /* Medium Desktop / Large Tablet Landscape */
+        @media (max-width: 1200px) {
+            .header-content h1 {
+                font-size: 1.5rem !important;
+            }
+            .header-stats {
+                padding: 10px 16px;
+                gap: 15px;
+            }
+            .header-stats .stat-item {
+                font-size: 0.85rem;
+            }
+            .navigation-panel {
+                width: 340px;
+                min-width: 280px;
+            }
+            .panel-header h2 {
+                font-size: 1.15rem;
+            }
+        }
+
+        /* Tablet / Small Desktop */
+        @media (max-width: 1024px) {
+            .main-content {
+                flex-direction: column;
+                padding: 15px;
+            }
+            .navigation-panel {
+                width: 100% !important;
+                min-width: unset !important;
+                max-height: none;
+                order: 2;
+            }
+            .map-section {
+                order: 1;
+                min-height: 400px;
+                height: 50vh;
+            }
+            .route-inputs {
+                max-height: none;
+            }
+            .header-content {
+                gap: 12px;
+            }
+            .header-top-row {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            .header-left {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .header-right {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .header-content h1 {
+                font-size: 1.5rem !important;
+            }
+            .header-stats {
+                justify-content: center;
+            }
+        }
+
+        /* Large tablets and small laptops */
+        @media (max-width: 900px) {
+            .dashboard-content {
+                max-width: 95%;
+            }
+            header {
+                padding: 15px 20px !important;
+            }
+            .header-content h1 {
+                font-size: 1.4rem !important;
+            }
+            .header-stats {
+                gap: 12px;
+                padding: 8px 14px;
+            }
+            .map-section {
+                min-height: 350px;
+            }
+            .map-controls {
+                right: 12px;
+                top: 12px;
+            }
+            .map-controls .btn-control {
+                width: 40px;
+                height: 40px;
+            }
+        }
+        
+        /* Tablets */
+        @media (max-width: 768px) {
+            .header-top-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .header-left {
+                justify-content: space-between;
+                width: 100%;
+            }
+            .header-right {
+                justify-content: center;
+                width: 100%;
+            }
+            .header-stats {
+                display: none;
+            }
+            .user-details { display: none; }
+            .user-info { 
+                gap: 8px;
+                padding: 6px 12px;
+            }
+            .user-avatar {
+                width: 36px;
+                height: 36px;
+                font-size: 13px;
+            }
+            .header-credits {
+                padding: 5px 10px;
+                font-size: 12px;
+            }
+            .profile-btn {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+            .profile-btn span, .logout-btn span {
+                display: none;
+            }
+            .logout-btn {
+                padding: 8px 12px;
+            }
+            
+            /* Main Layout for Tablets */
+            header {
+                padding: 12px 15px !important;
+            }
+            .header-content h1 {
+                font-size: 1.3rem !important;
+            }
+            .header-stats {
+                display: none;
+            }
+            .main-content {
+                padding: 12px;
+                gap: 12px;
+            }
+            .navigation-panel {
+                border-radius: 20px !important;
+            }
+            .panel-header {
+                padding: 18px 18px 14px;
+            }
+            .panel-header h2 {
+                font-size: 1.1rem;
+            }
+            .route-inputs {
+                padding: 15px 18px;
+            }
+            .input-group {
+                margin-bottom: 15px;
+            }
+            .input-group input,
+            .input-with-action input {
+                padding: 14px 15px;
+                font-size: 0.95rem;
+            }
+            .input-with-action .btn-icon {
+                min-width: 45px;
+                height: 50px;
+            }
+            .route-options .option label {
+                padding: 14px;
+            }
+            .btn-primary, #calculateRoute {
+                padding: 15px;
+                font-size: 0.95rem;
+            }
+            .map-section {
+                border-radius: 20px !important;
+                min-height: 300px;
+                height: 45vh;
+            }
+            .obstacles-feed {
+                padding: 15px 18px;
+            }
+            
+            .dashboard-modal {
+                padding: 10px;
+                align-items: flex-end;
+            }
+            .dashboard-content { 
+                max-width: 100%;
+                max-height: 92vh;
+                border-radius: 24px 24px 0 0;
+                margin: 0;
+            }
+            .dashboard-header {
+                padding: 28px 20px;
+                border-radius: 24px 24px 0 0;
+            }
+            .dashboard-avatar {
+                width: 75px;
+                height: 75px;
+                font-size: 26px;
+            }
+            .dashboard-header h2 {
+                font-size: 20px;
+            }
+            .dashboard-header p {
+                font-size: 12px;
+            }
+            .dashboard-body {
+                padding: 20px;
+            }
+            .dashboard-stats { 
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .stat-box {
+                padding: 14px 10px;
+                border-radius: 14px;
+            }
+            .stat-box .stat-value {
+                font-size: 22px;
+            }
+            .stat-box .stat-label {
+                font-size: 9px;
+            }
+            .stat-box i {
+                font-size: 18px;
+                margin-bottom: 6px;
+            }
+            .dashboard-actions { 
+                flex-direction: row;
+                gap: 10px;
+            }
+            .dashboard-actions button {
+                padding: 12px 10px;
+                font-size: 13px;
+            }
+            .gift-cards-grid { 
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                max-height: 260px;
+            }
+            .gift-card {
+                padding: 14px 10px;
+            }
+            .gift-card-icon {
+                width: 70px;
+                height: 42px;
+                padding: 6px;
+                margin-bottom: 10px;
+            }
+            .gift-card-name {
+                font-size: 11px;
+            }
+            .gift-card-value {
+                font-size: 14px;
+                margin-bottom: 6px;
+            }
+            .gift-card-points {
+                padding: 5px 10px;
+                font-size: 10px;
+            }
+            .credits-banner { 
+                flex-direction: column; 
+                gap: 14px; 
+                text-align: center;
+                padding: 18px;
+            }
+            .credits-info {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .credits-banner .credits-text .points {
+                font-size: 32px;
+            }
+            .credits-banner .credits-text h4 {
+                font-size: 11px;
+            }
+            .btn-redeem {
+                width: 100%;
+                justify-content: center;
+                padding: 12px 20px;
+            }
+            .info-item {
+                padding: 12px;
+            }
+            .info-item i {
+                width: 38px;
+                height: 38px;
+                font-size: 14px;
+                margin-right: 12px;
+            }
+            .info-item .info-value {
+                font-size: 13px;
+            }
+            .info-item .info-label {
+                font-size: 10px;
+            }
+            .info-section h3 {
+                font-size: 11px;
+                margin-bottom: 10px;
+            }
+            .info-section {
+                margin-bottom: 18px;
+            }
+            .section-header h3 {
+                font-size: 14px;
+            }
+            .earn-points-banner {
+                padding: 12px;
+            }
+            .earn-points-banner p {
+                font-size: 11px;
+            }
+        }
+        
+        /* Small phones */
+        @media (max-width: 480px) {
+            header {
+                padding: 10px 12px !important;
+            }
+            .header-content h1 {
+                font-size: 1.2rem !important;
+            }
+            .header-content h1 i {
+                font-size: 1.1rem;
+            }
+            .main-content {
+                padding: 10px;
+                gap: 10px;
+            }
+            .navigation-panel {
+                border-radius: 18px !important;
+            }
+            .panel-header {
+                padding: 15px 15px 12px;
+            }
+            .panel-header h2 {
+                font-size: 1rem;
+            }
+            .route-inputs {
+                padding: 12px 15px;
+            }
+            .input-group {
+                margin-bottom: 12px;
+            }
+            .input-group label {
+                font-size: 0.75rem;
+                margin-bottom: 8px;
+            }
+            .input-group input,
+            .input-with-action input {
+                padding: 12px;
+                font-size: 0.9rem;
+                border-radius: 12px;
+            }
+            .input-with-action .btn-icon {
+                min-width: 42px;
+                height: 46px;
+                border-radius: 12px;
+            }
+            .route-options .option label {
+                padding: 12px;
+                border-radius: 12px;
+            }
+            .route-options .option label span {
+                font-size: 0.9rem;
+            }
+            .route-options .option label small {
+                font-size: 0.75rem;
+                margin-left: 24px;
+            }
+            .btn-primary, #calculateRoute {
+                padding: 14px;
+                font-size: 0.9rem;
+                border-radius: 12px;
+            }
+            .map-section {
+                border-radius: 18px !important;
+                min-height: 280px;
+                height: 40vh;
+            }
+            .map-controls {
+                right: 10px;
+                top: 10px;
+                gap: 8px;
+            }
+            .map-controls .btn-control {
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                font-size: 0.9rem;
+            }
+            .obstacles-feed {
+                padding: 12px 15px;
+            }
+            .obstacles-feed h3 {
+                font-size: 0.9rem;
+            }
+            #obstaclesList {
+                max-height: 150px;
+            }
+            .obstacle-item {
+                padding: 10px;
+                border-radius: 10px;
+            }
+            #reportObstacleBtn {
+                padding: 12px;
+                font-size: 0.85rem;
+            }
+            .details-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .detail-item {
+                padding: 12px;
+                border-radius: 12px;
+            }
+            .live-nav {
+                padding: 15px;
+                border-radius: 16px;
+                bottom: 10px;
+                left: 10px;
+                right: 10px;
+            }
+            
+            .user-info {
+                gap: 6px;
+                padding: 5px 8px;
+                border-radius: 30px;
+            }
+            .user-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 11px;
+            }
+            .header-credits {
+                padding: 4px 8px;
+                font-size: 11px;
+                border-radius: 15px;
+            }
+            .profile-btn, .logout-btn {
+                padding: 6px 10px;
+                font-size: 11px;
+            }
+            
+            .dashboard-modal {
+                padding: 0;
+            }
+            .dashboard-content {
+                border-radius: 20px 20px 0 0;
+                max-height: 95vh;
+            }
+            .dashboard-header {
+                padding: 22px 15px;
+                border-radius: 20px 20px 0 0;
+            }
+            .dashboard-header .close-btn {
+                width: 36px;
+                height: 36px;
+                top: 12px;
+                right: 12px;
+                font-size: 16px;
+            }
+            .dashboard-avatar {
+                width: 65px;
+                height: 65px;
+                font-size: 22px;
+                border-width: 2px;
+            }
+            .dashboard-header h2 {
+                font-size: 18px;
+            }
+            .dashboard-body {
+                padding: 16px;
+            }
+            .dashboard-stats {
+                gap: 8px;
+            }
+            .stat-box {
+                padding: 12px 8px;
+            }
+            .stat-box .stat-value {
+                font-size: 20px;
+            }
+            .stat-box i {
+                font-size: 16px;
+            }
+            .dashboard-actions {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .dashboard-actions button {
+                padding: 14px;
+            }
+            .gift-cards-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                max-height: 220px;
+            }
+            .gift-card {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                text-align: left;
+                gap: 14px;
+                padding: 14px;
+            }
+            .gift-card-icon {
+                margin: 0;
+                width: 60px;
+                height: 40px;
+                flex-shrink: 0;
+                padding: 5px;
+                border-radius: 8px;
+            }
+            .gift-card-details {
+                flex: 1;
+                min-width: 0;
+            }
+            .gift-card-name {
+                font-size: 12px;
+                margin-bottom: 2px;
+            }
+            .gift-card-brand {
+                font-size: 10px;
+                margin-bottom: 4px;
+            }
+            .gift-card-value {
+                display: inline;
+                font-size: 13px;
+                margin-right: 8px;
+            }
+            .gift-card-points {
+                display: inline;
+                font-size: 10px;
+                padding: 4px 8px;
+            }
+            .credits-banner {
+                padding: 16px;
+                border-radius: 14px;
+            }
+            .credits-icon {
+                width: 45px;
+                height: 45px;
+                font-size: 20px;
+            }
+            .credits-banner .credits-text .points {
+                font-size: 28px;
+            }
+            .info-item {
+                padding: 10px;
+                border-radius: 10px;
+            }
+            .info-item i {
+                width: 34px;
+                height: 34px;
+                font-size: 13px;
+                margin-right: 10px;
+                border-radius: 8px;
+            }
+            .info-item .info-value {
+                font-size: 12px;
+            }
+            .btn-back {
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+            .success-content {
+                padding: 25px 20px;
+                margin: 15px;
+                border-radius: 20px;
+            }
+            .success-icon {
+                width: 65px;
+                height: 65px;
+                font-size: 30px;
+            }
+            .success-content h2 {
+                font-size: 20px;
+            }
+            .redemption-code {
+                padding: 12px;
+            }
+            .redemption-code .code {
+                font-size: 16px;
+                letter-spacing: 1px;
+                word-break: break-all;
+            }
+            .btn-copy-code, .btn-close-success {
+                padding: 10px 20px;
+                font-size: 13px;
+                display: block;
+                width: 100%;
+                margin: 5px 0;
+            }
+            .btn-copy-code {
+                margin-bottom: 10px;
+            }
+            .earn-points-banner {
+                padding: 10px 12px;
+            }
+            .earn-points-banner p {
+                font-size: 10px;
+                gap: 8px;
+            }
+            .earn-points-banner i {
+                font-size: 14px;
+            }
+        }
+        
+        /* Extra small phones */
+        @media (max-width: 360px) {
+            header {
+                padding: 8px 10px !important;
+            }
+            .header-content h1 {
+                font-size: 1rem !important;
+            }
+            .main-content {
+                padding: 8px;
+                gap: 8px;
+            }
+            .navigation-panel {
+                border-radius: 16px !important;
+            }
+            .panel-header {
+                padding: 12px;
+            }
+            .panel-header h2 {
+                font-size: 0.9rem;
+            }
+            .route-inputs {
+                padding: 10px 12px;
+            }
+            .input-group label {
+                font-size: 0.7rem;
+            }
+            .input-group input,
+            .input-with-action input {
+                padding: 10px;
+                font-size: 0.85rem;
+            }
+            .input-with-action .btn-icon {
+                min-width: 38px;
+                height: 42px;
+            }
+            .route-options .option label {
+                padding: 10px;
+            }
+            .btn-primary, #calculateRoute {
+                padding: 12px;
+                font-size: 0.85rem;
+            }
+            .map-section {
+                border-radius: 16px !important;
+                min-height: 250px;
+                height: 38vh;
+            }
+            .map-controls .btn-control {
+                width: 32px;
+                height: 32px;
+            }
+            .user-info {
+                padding: 4px 6px;
+                gap: 4px;
+            }
+            .user-avatar {
+                width: 28px;
+                height: 28px;
+                font-size: 10px;
+            }
+            .header-credits {
+                padding: 3px 6px;
+                font-size: 10px;
+            }
+            .profile-btn, .logout-btn {
+                padding: 5px 8px;
+            }
+            
+            .dashboard-header {
+                padding: 18px 12px;
+            }
+            .dashboard-avatar {
+                width: 55px;
+                height: 55px;
+                font-size: 20px;
+            }
+            .dashboard-header h2 {
+                font-size: 16px;
+            }
+            .dashboard-body {
+                padding: 12px;
+            }
+            .stat-box .stat-value {
+                font-size: 18px;
+            }
+            .stat-box .stat-label {
+                font-size: 8px;
+            }
+            .credits-banner .credits-text .points {
+                font-size: 24px;
+            }
+            .gift-card-icon {
+                width: 50px;
+                height: 35px;
+            }
+        }
+        
+        /* Landscape phones */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .main-content {
+                flex-direction: row;
+                padding: 10px;
+            }
+            .navigation-panel {
+                width: 320px !important;
+                min-width: 280px !important;
+                max-height: calc(100vh - 80px);
+            }
+            .map-section {
+                height: calc(100vh - 80px);
+                min-height: unset;
+            }
+            
+            .dashboard-modal {
+                align-items: center;
+                padding: 10px;
+            }
+            .dashboard-content {
+                max-height: 95vh;
+                border-radius: 16px;
+            }
+            .dashboard-header {
+                padding: 15px;
+                border-radius: 16px 16px 0 0;
+            }
+            .dashboard-avatar {
+                width: 50px;
+                height: 50px;
+                font-size: 18px;
+                margin-bottom: 8px;
+            }
+            .dashboard-header h2 {
+                font-size: 16px;
+            }
+            .dashboard-body {
+                padding: 15px;
+            }
+            .dashboard-stats {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+            }
+            .stat-box {
+                padding: 10px 5px;
+            }
+            .stat-box .stat-value {
+                font-size: 16px;
+            }
+            .credits-banner {
+                flex-direction: row;
+                padding: 12px;
+            }
+            .credits-info {
+                flex-direction: row;
+            }
+        }
+
+        /* ========== MAIN APP ADVANCED RESPONSIVE ========== */
+        
+        /* Header Advanced Responsive */
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+
+        .header-content h1 {
+            background: linear-gradient(135deg, #fff 0%, #00d4ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s ease infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+
+        .header-stats {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            background: var(--glass-bg);
+            padding: 14px 25px;
+            border-radius: var(--border-radius-md);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .header-stats span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.9);
+            transition: var(--transition-smooth);
+        }
+
+        .header-stats span:hover {
+            color: #00d4ff;
+            transform: scale(1.05);
+        }
+
+        .header-stats span i {
+            color: #00d4ff;
+        }
+
+        /* Floating action indicators */
+        .header-pulse {
+            position: relative;
+        }
+
+        .header-pulse::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 10px;
+            height: 10px;
+            background: #ff4757;
+            border-radius: 50%;
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+        }
+
+        /* ========== TABLETS FULL RESPONSIVE ========== */
+        @media (max-width: 1024px) {
+            .header-content {
+                padding: 10px 15px;
+            }
+
+            .header-content h1 {
+                font-size: 1.8rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .header-stats {
+                gap: 15px;
+                padding: 12px 20px;
+            }
+
+            .header-stats span {
+                font-size: 0.85rem;
+            }
+        }
+
+        /* ========== MOBILE PHONES ========== */
+        @media (max-width: 768px) {
+            .header-content h1 {
+                font-size: 1.5rem;
+                gap: 10px;
+            }
+
+            .header-content h1 i {
+                font-size: 1.3rem;
+            }
+
+            .subtitle {
+                font-size: 0.85rem;
+                display: none;
+            }
+
+            .header-stats {
+                width: 100%;
+                justify-content: space-around;
+                padding: 10px 15px;
+                gap: 10px;
+            }
+
+            .header-stats span {
+                font-size: 0.75rem;
+                flex-direction: column;
+                gap: 4px;
+                text-align: center;
+            }
+
+            .user-info {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                margin: 0;
+                padding: 6px 10px;
+            }
+
+            .user-avatar {
+                width: 34px;
+                height: 34px;
+                font-size: 12px;
+            }
+
+            .header-credits {
+                padding: 4px 10px;
+                font-size: 11px;
+            }
+
+            .profile-btn, .logout-btn {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+
+            .profile-btn span {
+                display: none;
+            }
+        }
+
+        /* ========== SMALL MOBILE ========== */
+        @media (max-width: 480px) {
+            .header-content h1 {
+                font-size: 1.3rem;
+            }
+
+            .header-stats {
+                padding: 8px 10px;
+                border-radius: var(--border-radius-sm);
+            }
+
+            .header-stats span {
+                font-size: 0.7rem;
+            }
+
+            .header-stats span span:not(.stat-value) {
+                display: none;
+            }
+
+            .user-info {
+                padding: 4px 8px;
+                gap: 5px;
+            }
+
+            .user-avatar {
+                width: 30px;
+                height: 30px;
+                font-size: 10px;
+            }
+
+            .header-credits {
+                padding: 3px 8px;
+                font-size: 10px;
+            }
+
+            .header-credits span {
+                display: none;
+            }
+
+            .profile-btn, .logout-btn {
+                padding: 6px 8px;
+                min-width: unset;
+            }
+
+            .logout-btn {
+                display: none;
+            }
+        }
+
+        /* ========== VERY SMALL MOBILE ========== */
+        @media (max-width: 360px) {
+            .header-content h1 {
+                font-size: 1.1rem;
+            }
+
+            .header-stats {
+                display: none;
+            }
+
+            .user-info {
+                gap: 4px;
+                padding: 3px 6px;
+            }
+
+            .user-avatar {
+                width: 26px;
+                height: 26px;
+                font-size: 9px;
+            }
+
+            .header-credits {
+                padding: 2px 6px;
+                font-size: 9px;
+            }
+
+            .profile-btn {
+                padding: 4px 6px;
+                font-size: 10px;
+            }
+        }
+
+        /* ========== PRINT STYLES ========== */
+        @media print {
+            .user-info, .header-credits, .dashboard-modal, .map-controls {
+                display: none !important;
+            }
+        }
+
+        /* ========== GOOGLE MAPS STYLE NAVIGATION MODE ========== */
+        
+        /* Navigation Mode Active - Full Screen Map */
+        body.navigation-mode .container {
+            padding: 0;
+        }
+
+        body.navigation-mode header {
+            display: none;
+        }
+
+        body.navigation-mode .main-content {
+            padding: 0;
+            gap: 0;
+            max-width: 100%;
+        }
+
+        body.navigation-mode .navigation-panel {
+            position: fixed;
+            left: -500px;
+            top: 0;
+            height: 100vh;
+            z-index: 1000;
+            transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        body.navigation-mode .map-section {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100vw !important;
+            height: 100vh !important;
+            border-radius: 0 !important;
+            z-index: 1;
+        }
+
+        body.navigation-mode #map {
+            width: 100% !important;
+            height: 100% !important;
+            border-radius: 0 !important;
+        }
+
+        body.navigation-mode .map-controls {
+            display: none;
+        }
+
+        body.navigation-mode .live-nav {
+            display: none !important;
+        }
+
+        /* Navigation Arrow Marker */
+        .nav-arrow-marker {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-arrow-marker .arrow-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(180deg, #4285F4 0%, #1a73e8 100%);
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(66, 133, 244, 0.5),
+                        0 0 0 4px rgba(255, 255, 255, 0.9);
+            animation: navPulse 2s infinite;
+        }
+
+        .nav-arrow-marker .arrow-icon::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transform: rotate(45deg);
+        }
+
+        @keyframes navPulse {
+            0%, 100% {
+                box-shadow: 0 4px 20px rgba(66, 133, 244, 0.5),
+                            0 0 0 4px rgba(255, 255, 255, 0.9);
+            }
+            50% {
+                box-shadow: 0 4px 30px rgba(66, 133, 244, 0.7),
+                            0 0 0 8px rgba(66, 133, 244, 0.3);
+            }
+        }
+
+        /* Accuracy Circle */
+        .accuracy-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(66, 133, 244, 0.15);
+            border: 2px solid rgba(66, 133, 244, 0.4);
+            pointer-events: none;
+            animation: accuracyPulse 3s infinite ease-out;
+        }
+
+        @keyframes accuracyPulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* Top Turn-by-Turn Instruction Card */
+        .nav-top-card {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-150%);
+            width: 90%;
+            max-width: 480px;
+            background: linear-gradient(135deg, #1a73e8 0%, #1557b0 100%);
+            border-radius: 20px;
+            padding: 0;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4),
+                        0 2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 2000;
+            overflow: hidden;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body.navigation-mode .nav-top-card {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .nav-top-card .turn-main {
+            display: flex;
+            align-items: center;
+            padding: 20px 24px;
+            gap: 20px;
+        }
+
+        .nav-top-card .turn-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .nav-top-card .turn-icon i {
+            font-size: 36px;
+            color: white;
+        }
+
+        .nav-top-card .turn-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .nav-top-card .turn-distance {
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+            line-height: 1.1;
+            margin-bottom: 4px;
+        }
+
+        .nav-top-card .turn-instruction {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-top-card .road-name {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px 24px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.85);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-top-card .road-name i {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Bottom Navigation Sheet */
+        .nav-bottom-sheet {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.98) 0%, rgba(15, 23, 42, 0.99) 100%);
+            border-radius: 24px 24px 0 0;
+            padding: 0;
+            z-index: 2000;
+            transform: translateY(100%);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.5);
+            max-height: 70vh;
+            overflow: hidden;
+        }
+
+        body.navigation-mode .nav-bottom-sheet {
+            transform: translateY(0);
+        }
+
+        .nav-bottom-sheet .sheet-handle {
+            width: 40px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+            margin: 12px auto;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .nav-bottom-sheet .sheet-handle:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .nav-bottom-sheet .sheet-main {
+            padding: 0 24px 20px;
+        }
+
+        .nav-bottom-sheet .nav-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-bottom-sheet .nav-stat {
+            text-align: center;
+        }
+
+        .nav-bottom-sheet .nav-stat .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.2;
+        }
+
+        .nav-bottom-sheet .nav-stat .stat-value.eta-time {
+            color: #4ade80;
+        }
+
+        .nav-bottom-sheet .nav-stat .stat-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .nav-bottom-sheet .nav-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .nav-bottom-sheet .nav-action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 14px 20px;
+            border-radius: 16px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 80px;
+        }
+
+        .nav-action-btn.end-nav {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .nav-action-btn.end-nav:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+        }
+
+        .nav-action-btn.mute-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-action-btn.mute-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-action-btn.mute-btn.muted {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .nav-action-btn.mute-btn.muted i {
+            color: #ef4444;
+        }
+
+        .nav-action-btn.recenter-btn {
+            background: linear-gradient(135deg, #4285F4 0%, #1a73e8 100%);
+            color: white;
+        }
+
+        .nav-action-btn.recenter-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(66, 133, 244, 0.4);
+        }
+
+        .nav-action-btn i {
+            font-size: 20px;
+        }
+
+        .nav-action-btn span {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        /* Expanded Bottom Sheet */
+        .nav-bottom-sheet.expanded {
+            max-height: 70vh;
+        }
+
+        .nav-bottom-sheet .sheet-expanded {
+            display: none;
+            padding: 0 24px 24px;
+        }
+
+        .nav-bottom-sheet.expanded .sheet-expanded {
+            display: block;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .sheet-expanded .route-overview {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .sheet-expanded .route-overview h4 {
+            color: white;
+            font-size: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sheet-expanded .route-overview h4 i {
+            color: #4285F4;
+        }
+
+        .sheet-expanded .step-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .sheet-expanded .step-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sheet-expanded .step-item:last-child {
+            border-bottom: none;
+        }
+
+        .sheet-expanded .step-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(66, 133, 244, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sheet-expanded .step-icon i {
+            font-size: 14px;
+            color: #4285F4;
+        }
+
+        .sheet-expanded .step-text {
+            flex: 1;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .sheet-expanded .step-distance {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            flex-shrink: 0;
+        }
+
+        /* Floating Recenter Button (when off-center) */
+        .floating-recenter {
+            position: fixed;
+            bottom: 200px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: white;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1999;
+            transition: all 0.3s ease;
+        }
+
+        body.navigation-mode .floating-recenter.visible {
+            display: flex;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .floating-recenter:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .floating-recenter i {
+            font-size: 24px;
+            color: #4285F4;
+        }
+
+        /* Route Line Styling */
+        .leaflet-overlay-pane .active-route {
+            stroke: #4285F4;
+            stroke-width: 6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        .leaflet-overlay-pane .traveled-route {
+            stroke: #94a3b8;
+            stroke-width: 6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .leaflet-overlay-pane .alternate-route {
+            stroke: #9ca3af;
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-opacity: 0.5;
+        }
+
+        /* Navigation Mode Enter/Exit Animations */
+        @keyframes slideOutLeft {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+        }
+
+        @keyframes expandMap {
+            from {
+                border-radius: 24px;
+            }
+            to {
+                border-radius: 0;
+            }
+        }
+
+        /* Speed Indicator */
+        .speed-indicator {
+            position: fixed;
+            bottom: 200px;
+            left: 20px;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 12px 16px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            z-index: 1999;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        body.navigation-mode .speed-indicator {
+            display: flex;
+            animation: fadeInUp 0.3s ease 0.3s both;
+        }
+
+        .speed-indicator .speed-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .speed-indicator .speed-unit {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+        }
+
+        /* Exit Navigation Button (Mobile-friendly) */
+        .nav-exit-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2001;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        body.navigation-mode .nav-exit-btn {
+            display: flex;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .nav-exit-btn:hover {
+            background: rgba(239, 68, 68, 0.9);
+            transform: scale(1.1);
+        }
+
+        .nav-exit-btn i {
+            font-size: 20px;
+            color: white;
+        }
+
+        /* Navigation Mode Responsive Styles */
+        @media (max-width: 768px) {
+            .nav-top-card {
+                top: 10px;
+                width: 95%;
+                border-radius: 16px;
+            }
+
+            .nav-top-card .turn-main {
+                padding: 16px 18px;
+                gap: 14px;
+            }
+
+            .nav-top-card .turn-icon {
+                width: 56px;
+                height: 56px;
+            }
+
+            .nav-top-card .turn-icon i {
+                font-size: 28px;
+            }
+
+            .nav-top-card .turn-distance {
+                font-size: 26px;
+            }
+
+            .nav-top-card .turn-instruction {
+                font-size: 14px;
+            }
+
+            .nav-bottom-sheet {
+                border-radius: 20px 20px 0 0;
+            }
+
+            .nav-bottom-sheet .sheet-main {
+                padding: 0 16px 16px;
+            }
+
+            .nav-bottom-sheet .nav-stat .stat-value {
+                font-size: 24px;
+            }
+
+            .nav-action-btn {
+                padding: 12px 16px;
+                min-width: 70px;
+            }
+
+            .nav-action-btn i {
+                font-size: 18px;
+            }
+
+            .speed-indicator {
+                bottom: 180px;
+                left: 10px;
+                padding: 10px 14px;
+            }
+
+            .speed-indicator .speed-value {
+                font-size: 20px;
+            }
+
+            .floating-recenter {
+                bottom: 180px;
+                right: 10px;
+                width: 48px;
+                height: 48px;
+            }
+
+            .nav-exit-btn {
+                top: 10px;
+                right: 10px;
+                width: 44px;
+                height: 44px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-top-card .turn-main {
+                padding: 14px 16px;
+                gap: 12px;
+            }
+
+            .nav-top-card .turn-icon {
+                width: 48px;
+                height: 48px;
+            }
+
+            .nav-top-card .turn-icon i {
+                font-size: 24px;
+            }
+
+            .nav-top-card .turn-distance {
+                font-size: 22px;
+            }
+
+            .nav-top-card .road-name {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+
+            .nav-bottom-sheet .nav-stats {
+                margin-bottom: 16px;
+                padding-bottom: 16px;
+            }
+
+            .nav-bottom-sheet .nav-actions {
+                gap: 8px;
+            }
+
+            .nav-action-btn {
+                padding: 10px 14px;
+                min-width: 65px;
+            }
+
+            .nav-action-btn span {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background - Same as Admin Panel -->
+    <div class="animated-bg"></div>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <!-- Top Row: Profile Left, Buttons Right -->
+                <div class="header-top-row">
+                    <!-- Left Side: Logo + Profile -->
+                    <div class="header-left">
+                        <h1><i class="fas fa-route"></i> SmartPath AI</h1>
+                        <div class="user-info" id="userInfo">
+                            <div class="user-avatar" id="userAvatar" onclick="openDashboard()" title="View Profile">--</div>
+                            <div class="user-details">
+                                <span class="user-name" id="userName">Guest</span>
+                                <span class="user-email" id="userEmail">Not logged in</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Side: Credits + Buttons -->
+                    <div class="header-right">
+                        <div class="header-credits" onclick="openDashboard()" title="Your Credit Points">
+                            <i class="fas fa-coins"></i>
+                            <span id="headerCredits">0</span> <span>pts</span>
+                        </div>
+                        <button class="profile-btn" onclick="openDashboard()">
+                            <i class="fas fa-wallet"></i> <span>My Account</span>
+                        </button>
+                        <button class="logout-btn" onclick="logoutUser()" title="Logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Bottom Row: Stats -->
+                <div class="header-stats">
+                    <span class="stat-item"><i class="fas fa-users"></i> <span id="liveUsers">1,247</span> <span class="stat-label">users</span></span>
+                    <span class="stat-item"><i class="fas fa-shield-alt"></i> <span id="obstaclesAvoided">3,891</span> <span class="stat-label">avoided</span></span>
+                    <span class="stat-item"><i class="fas fa-bolt"></i> <span id="avgSaving">15</span>% <span class="stat-label">faster</span></span>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Navigation Panel -->
+            <div class="navigation-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-directions"></i> Plan Your Route</h2>
+                </div>
+                
+                <div class="route-inputs">
+                    <div class="input-group">
+                        <label><i class="fas fa-map-marker-alt"></i> Start Location</label>
+                        <div class="input-with-action">
+                            <input type="text" id="startLocation" placeholder="Your current location" value="Current Location">
+                            <button id="useMyLocation" class="btn-icon" title="Use my location">
+                                <i class="fas fa-location-arrow"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label><i class="fas fa-flag-checkered"></i> Destination</label>
+                        <input type="text" id="destination" placeholder="Where do you want to go?">
+                    </div>
+                    
+                    <div class="route-options">
+                        <div class="option">
+                            <input type="radio" id="fastest" name="routeType" checked>
+                            <label for="fastest">
+                                <i class="fas fa-bolt"></i>
+                                <span>Fastest Route</span>
+                                <small>Avoids obstacles, saves time</small>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="shortest" name="routeType">
+                            <label for="shortest">
+                                <i class="fas fa-ruler"></i>
+                                <span>Shortest Distance</span>
+                                <small>Minimum miles/kms</small>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="eco" name="routeType">
+                            <label for="eco">
+                                <i class="fas fa-leaf"></i>
+                                <span>Eco Friendly</span>
+                                <small>Less traffic, smoother drive</small>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button id="calculateRoute" class="btn-primary btn-large">
+                        <i class="fas fa-search"></i> Find Best Route
+                    </button>
+                </div>
+                
+                <!-- Route Details -->
+                <div id="routeDetails" class="route-details" style="display: none;">
+                    <h3><i class="fas fa-info-circle"></i> Route Details</h3>
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <span class="label">Estimated Time</span>
+                                <span class="value" id="routeTime">--</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-road"></i>
+                            <div>
+                                <span class="label">Distance</span>
+                                <span class="value" id="routeDistance">--</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div>
+                                <span class="label">Obstacles Avoided</span>
+                                <span class="value" id="obstaclesCount">0</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-chart-line"></i>
+                            <div>
+                                <span class="label">Time Saved</span>
+                                <span class="value" id="timeSaved">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="obstacles-alert" id="obstaclesAlert">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>SmartPath AI detected and avoided <span id="alertCount">0</span> obstacles</span>
+                    </div>
+                    
+                    <button id="startNavigation" class="btn-success btn-large">
+                        <i class="fas fa-play"></i> Start Navigation
+                    </button>
+                </div>
+                
+                <!-- Live Obstacles Feed -->
+                <div class="obstacles-feed">
+                    <h3><i class="fas fa-exclamation-circle"></i> Live Obstacles Near You</h3>
+                    <div id="obstaclesList">
+                        <!-- Obstacles will load here -->
+                        <div class="loading">Loading obstacles...</div>
+                    </div>
+                    <button id="reportObstacleBtn" class="btn-warning">
+                        <i class="fas fa-plus-circle"></i> Report New Obstacle
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Map Section -->
+            <div class="map-section">
+                <div id="map"></div>
+                <div class="map-controls">
+                    <button id="locateMe" class="btn-control">
+                        <i class="fas fa-location-arrow"></i>
+                    </button>
+                    <button id="toggleObstacles" class="btn-control active">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button id="zoomIn" class="btn-control">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <button id="zoomOut" class="btn-control">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                </div>
+                <div class="live-nav" id="liveNavigation" style="display: none;">
+                    <div class="nav-header">
+                        <i class="fas fa-compass"></i>
+                        <span>Live Navigation Active</span>
+                        <button id="stopNav" class="btn-icon small">
+                            <i class="fas fa-stop"></i>
+                        </button>
+                    </div>
+                    <div class="nav-info">
+                        <div class="next-turn">
+                            <i class="fas fa-arrow-right"></i>
+                            <span>Turn right in <strong>500m</strong></span>
+                        </div>
+                        <div class="eta">ETA: <span id="navETA">--:--</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========== GOOGLE MAPS STYLE NAVIGATION OVERLAY ========== -->
+        
+        <!-- Top Turn-by-Turn Card -->
+        <div class="nav-top-card" id="navTopCard">
+            <div class="turn-main">
+                <div class="turn-icon">
+                    <i class="fas fa-arrow-up" id="turnDirectionIcon"></i>
+                </div>
+                <div class="turn-info">
+                    <div class="turn-distance" id="turnDistance">Continue</div>
+                    <div class="turn-instruction" id="turnInstruction">Calculating route...</div>
+                </div>
+            </div>
+            <div class="road-name">
+                <i class="fas fa-road"></i>
+                <span id="currentRoadName">Preparing navigation...</span>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation Sheet -->
+        <div class="nav-bottom-sheet" id="navBottomSheet">
+            <div class="sheet-handle" id="sheetHandle"></div>
+            <div class="sheet-main">
+                <div class="nav-stats">
+                    <div class="nav-stat">
+                        <div class="stat-value eta-time" id="navEtaTime">--:--</div>
+                        <div class="stat-label">Arrival</div>
+                    </div>
+                    <div class="nav-stat">
+                        <div class="stat-value" id="navRemainingTime">-- min</div>
+                        <div class="stat-label">Remaining</div>
+                    </div>
+                    <div class="nav-stat">
+                        <div class="stat-value" id="navRemainingDist">-- km</div>
+                        <div class="stat-label">Distance</div>
+                    </div>
+                </div>
+                <div class="nav-actions">
+                    <button class="nav-action-btn end-nav" id="endNavBtn">
+                        <i class="fas fa-times"></i>
+                        <span>End</span>
+                    </button>
+                    <button class="nav-action-btn mute-btn" id="muteNavBtn">
+                        <i class="fas fa-volume-up"></i>
+                        <span>Sound</span>
+                    </button>
+                    <button class="nav-action-btn recenter-btn" id="recenterNavBtn">
+                        <i class="fas fa-crosshairs"></i>
+                        <span>Recenter</span>
+                    </button>
+                </div>
+            </div>
+            <div class="sheet-expanded" id="sheetExpanded">
+                <div class="route-overview">
+                    <h4><i class="fas fa-list-ol"></i> Route Overview</h4>
+                    <div class="step-list" id="routeStepList">
+                        <!-- Steps will be dynamically populated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Floating Recenter Button -->
+        <button class="floating-recenter" id="floatingRecenter">
+            <i class="fas fa-location-arrow"></i>
+        </button>
+        
+        <!-- Speed Indicator -->
+        <div class="speed-indicator" id="speedIndicator">
+            <div class="speed-value" id="currentSpeed">0</div>
+            <div class="speed-unit">km/h</div>
+        </div>
+        
+        <!-- Exit Navigation Button -->
+        <button class="nav-exit-btn" id="navExitBtn">
+            <i class="fas fa-times"></i>
+        </button>
+        
+        <!-- Report Obstacle Modal -->
+        <div id="reportModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-exclamation-triangle"></i> Report Road Obstacle</h2>
+                    <span class="close">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="form-section">
+                        <h3><i class="fas fa-map-pin"></i> Obstacle Location</h3>
+                        <div class="location-preview">
+                            <div id="obstacleMapPreview"></div>
+                            <div class="location-info">
+                                <p><i class="fas fa-crosshairs"></i> Click on map to set obstacle location</p>
+                                <div class="coordinates">
+                                    <span>Lat: <span id="obstacleLat">--.--</span></span>
+                                    <span>Lng: <span id="obstacleLng">--.--</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3><i class="fas fa-tag"></i> Obstacle Details</h3>
+                        <div class="obstacle-types">
+                            <div class="type-grid">
+                                <button class="type-btn" data-type="accident">
+                                    <i class="fas fa-car-crash"></i>
+                                    <span>Accident</span>
+                                </button>
+                                <button class="type-btn" data-type="construction">
+                                    <i class="fas fa-traffic-cone"></i>
+                                    <span>Construction</span>
+                                </button>
+                                <button class="type-btn" data-type="pothole">
+                                    <i class="fas fa-road"></i>
+                                    <span>Pothole</span>
+                                </button>
+                                <button class="type-btn" data-type="flooding">
+                                    <i class="fas fa-water"></i>
+                                    <span>Flooding</span>
+                                </button>
+                                <button class="type-btn" data-type="debris">
+                                    <i class="fas fa-trash"></i>
+                                    <span>Road Debris</span>
+                                </button>
+                                <button class="type-btn" data-type="police">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span>Police Check</span>
+                                </button>
+                                <button class="type-btn" data-type="congestion">
+                                    <i class="fas fa-traffic-light"></i>
+                                    <span>Heavy Traffic</span>
+                                </button>
+                                <button class="type-btn" data-type="other">
+                                    <i class="fas fa-question-circle"></i>
+                                    <span>Other</span>
+                                </button>
+                            </div>
+                            <input type="hidden" id="obstacleType" value="">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-signal"></i> Severity</label>
+                            <div class="severity-slider">
+                                <input type="range" id="severity" min="1" max="5" value="3">
+                                <div class="severity-labels">
+                                    <span>Low</span>
+                                    <span>Medium</span>
+                                    <span>High</span>
+                                    <span>Severe</span>
+                                    <span>Critical</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-comment"></i> Description</label>
+                            <textarea id="obstacleDesc" rows="3" placeholder="Describe the obstacle in detail..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3><i class="fas fa-camera"></i> Photo Evidence (Required)</h3>
+                        <div class="photo-upload">
+                            <div class="upload-options">
+                                <div class="upload-area" id="uploadArea">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <p>Click to upload photo or drag & drop</p>
+                                    <small>Supports JPG, PNG (Max 5MB)</small>
+                                    <input type="file" id="photoUpload" accept="image/*" hidden>
+                                </div>
+                                <div class="upload-divider">
+                                    <span>OR</span>
+                                </div>
+                                <button type="button" id="openCameraBtn" class="camera-capture-btn">
+                                    <i class="fas fa-camera"></i>
+                                    <span>Take Photo with Camera</span>
+                                </button>
+                            </div>
+                            
+                            <!-- Camera Modal -->
+                            <div id="cameraModal" class="camera-modal">
+                                <div class="camera-modal-content">
+                                    <div class="camera-header">
+                                        <h3><i class="fas fa-camera"></i> Capture Photo</h3>
+                                        <button type="button" id="closeCameraBtn" class="close-camera-btn">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                    <div class="camera-body">
+                                        <video id="cameraStream" autoplay playsinline></video>
+                                        <canvas id="cameraCanvas" style="display: none;"></canvas>
+                                        <div id="capturedPreview" class="captured-preview" style="display: none;">
+                                            <img id="capturedImage" alt="Captured photo">
+                                        </div>
+                                    </div>
+                                    <div class="camera-controls">
+                                        <button type="button" id="switchCameraBtn" class="btn-camera-action">
+                                            <i class="fas fa-sync-alt"></i> Switch Camera
+                                        </button>
+                                        <button type="button" id="capturePhotoBtn" class="btn-capture">
+                                            <i class="fas fa-circle"></i>
+                                        </button>
+                                        <button type="button" id="retakePhotoBtn" class="btn-camera-action" style="display: none;">
+                                            <i class="fas fa-redo"></i> Retake
+                                        </button>
+                                        <button type="button" id="usePhotoBtn" class="btn-camera-action btn-use" style="display: none;">
+                                            <i class="fas fa-check"></i> Use Photo
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="photoPreview" class="photo-preview"></div>
+                        </div>
+                        <p class="help-text">
+                            <i class="fas fa-info-circle"></i> Photos are verified by AI and community to ensure accuracy
+                        </p>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button id="cancelReport" class="btn-secondary">Cancel</button>
+                        <button id="submitObstacle" class="btn-primary" disabled>
+                            <i class="fas fa-paper-plane"></i> Submit Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Notification Toast -->
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <!-- User Dashboard Modal -->
+    <div class="dashboard-modal" id="dashboardModal">
+        <div class="dashboard-content">
+            <div class="dashboard-header">
+                <button class="close-btn" onclick="closeDashboard()">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div class="dashboard-avatar-container">
+                    <div class="dashboard-avatar" id="dashAvatar">--</div>
+                    <div class="avatar-upload-progress" id="avatarUploadProgress">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                    <button class="avatar-edit-btn" title="Change Profile Photo">
+                        <i class="fas fa-camera"></i>
+                        <input type="file" id="avatarUpload" accept="image/*" onchange="uploadProfilePhoto(event)">
+                    </button>
+                </div>
+                <h2 id="dashName">User Name</h2>
+                <p id="dashEmail">user@email.com</p>
+            </div>
+            <div class="dashboard-body">
+                <!-- Credits Banner -->
+                <div class="credits-banner">
+                    <div class="credits-info">
+                        <div class="credits-icon">💰</div>
+                        <div class="credits-text">
+                            <h4>Your Credit Points</h4>
+                            <p class="points" id="userCredits">0</p>
+                        </div>
+                    </div>
+                    <button class="btn-redeem" onclick="showGiftCards()">
+                        <i class="fas fa-gift"></i> Redeem
+                    </button>
+                </div>
+
+                <!-- Main Dashboard Section -->
+                <div class="main-dashboard-section" id="mainDashSection">
+                    <div class="info-section">
+                        <h3><i class="fas fa-user-circle"></i> Account Information</h3>
+                        <div class="info-item">
+                            <i class="fas fa-user"></i>
+                            <div class="info-content">
+                                <div class="info-label">Full Name</div>
+                                <div class="info-value" id="dashFullName">--</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-envelope"></i>
+                            <div class="info-content">
+                                <div class="info-label">Email Address</div>
+                                <div class="info-value" id="dashEmailInfo">--</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <div class="info-content">
+                                <div class="info-label">Phone Number</div>
+                                <div class="info-value" id="dashPhone">--</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <div class="info-content">
+                                <div class="info-label">Member Since</div>
+                                <div class="info-value" id="dashJoined">--</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-section">
+                        <h3><i class="fas fa-chart-bar"></i> Your Activity & Rewards</h3>
+                        <div class="dashboard-stats">
+                            <div class="stat-box credits">
+                                <i class="fas fa-coins"></i>
+                                <div class="stat-value" id="statTotalEarned">0</div>
+                                <div class="stat-label">Total Earned</div>
+                            </div>
+                            <div class="stat-box reports">
+                                <i class="fas fa-check-circle"></i>
+                                <div class="stat-value" id="statVerifiedHazards">0</div>
+                                <div class="stat-label">Verified Hazards</div>
+                            </div>
+                            <div class="stat-box routes">
+                                <i class="fas fa-route"></i>
+                                <div class="stat-value" id="statRoutes">0</div>
+                                <div class="stat-label">Routes Planned</div>
+                            </div>
+                            <div class="stat-box saved">
+                                <i class="fas fa-gift"></i>
+                                <div class="stat-value" id="statRedeemed">0</div>
+                                <div class="stat-label">Points Redeemed</div>
+                            </div>
+                        </div>
+                        
+                        <!-- View Transaction History Button -->
+                        <button class="btn-view-history" onclick="showTransactionHistory()">
+                            <i class="fas fa-history"></i> View Transaction History
+                        </button>
+                    </div>
+
+                    <div class="earn-points-banner">
+                        <p>
+                            <i class="fas fa-lightbulb"></i>
+                            <span><strong>Earn 60 points</strong> every time your reported hazard is verified by our team!</span>
+                        </p>
+                    </div>
+
+                    <div class="dashboard-actions">
+                        <button class="btn-edit" onclick="showUserSettings()">
+                            <i class="fas fa-cog"></i> Settings
+                        </button>
+                        <button class="btn-edit" onclick="closeDashboard()">
+                            <i class="fas fa-arrow-left"></i> Back to Map
+                        </button>
+                        <button class="btn-logout-dash" onclick="logoutUser()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Gift Cards Section -->
+                <div class="gift-cards-section" id="giftCardsSection">
+                    <div class="section-header">
+                        <h3><i class="fas fa-gift"></i> Redeem Gift Cards</h3>
+                        <button class="btn-back" onclick="hideGiftCards()">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                    </div>
+                    <div class="gift-cards-grid" id="giftCardsGrid">
+                        <!-- Gift cards will be loaded here -->
+                        <div style="grid-column: span 2; text-align: center; padding: 40px; color: rgba(255,255,255,0.5);">
+                            <i class="fas fa-spinner fa-spin" style="font-size: 30px; margin-bottom: 10px;"></i>
+                            <p>Loading gift cards...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transaction History Section -->
+                <div class="transaction-history-section" id="transactionHistorySection">
+                    <div class="section-header">
+                        <h3><i class="fas fa-history"></i> Transaction History</h3>
+                        <button class="btn-back" onclick="hideTransactionHistory()">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                    </div>
+                    <div class="transaction-tabs">
+                        <button class="transaction-tab active" data-filter="all" onclick="filterTransactions('all')">All</button>
+                        <button class="transaction-tab" data-filter="earned" onclick="filterTransactions('earned')">Earned</button>
+                        <button class="transaction-tab" data-filter="redeemed" onclick="filterTransactions('redeemed')">Redeemed</button>
+                    </div>
+                    <div class="transaction-list" id="transactionList">
+                        <!-- Transactions will be loaded here -->
+                        <div style="text-align: center; padding: 40px; color: rgba(255,255,255,0.5);">
+                            <i class="fas fa-spinner fa-spin" style="font-size: 30px; margin-bottom: 10px;"></i>
+                            <p>Loading transactions...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Settings Section -->
+                <div class="user-settings-section" id="userSettingsSection" style="display: none;">
+                    <div class="section-header">
+                        <h3><i class="fas fa-cog"></i> Account Settings</h3>
+                        <button class="btn-back" onclick="hideUserSettings()">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                    </div>
+                    
+                    <!-- Profile Settings -->
+                    <div class="info-section" style="margin-bottom: 20px;">
+                        <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-user-edit" style="color: var(--primary);"></i> Edit Profile
+                        </h3>
+                        <form id="user-profile-form" onsubmit="updateUserProfile(event)">
+                            <div style="display: grid; gap: 15px;">
+                                <div class="form-group">
+                                    <label style="display: block; margin-bottom: 8px; color: rgba(255,255,255,0.7); font-size: 14px;">First Name</label>
+                                    <input type="text" id="user-settings-firstname" placeholder="Enter your first name" 
+                                        style="width: 100%; padding: 14px 16px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; color: #fff; font-size: 15px;">
+                                </div>
+                                <div class="form-group">
+                                    <label style="display: block; margin-bottom: 8px; color: rgba(255,255,255,0.7); font-size: 14px;">Last Name</label>
+                                    <input type="text" id="user-settings-lastname" placeholder="Enter your last name" 
+                                        style="width: 100%; padding: 14px 16px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; color: #fff; font-size: 15px;">
+                                </div>
+                                <div class="form-group">
+                                    <label style="display: block; margin-bottom: 8px; color: rgba(255,255,255,0.7); font-size: 14px;">Email Address</label>
+                                    <input type="email" id="user-settings-email" placeholder="Enter your email" 
+                                        style="width: 100%; padding: 14px 16px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; color: #fff; font-size: 15px;">
+                                </div>
+                                <div class="form-group">
+                                    <label style="display: block; margin-bottom: 8px; color: rgba(255,255,255,0.7); font-size: 14px;">Phone Number</label>
+                                    <input type="tel" id="user-settings-phone" placeholder="Enter your phone number" 
+                                        style="width: 100%; padding: 14px 16px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; color: #fff; font-size: 15px;">
+                                </div>
+                                <button type="submit" style="width: 100%; padding: 14px; background: linear-gradient(135deg, #10b981, #059669); border: none; border-radius: 12px; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Change Password -->
+                    <div class="info-section">
+                        <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-lock" style="color: var(--warning);"></i> Change Password
+                        </h3>
+                        <form id="user-password-form" onsubmit="updateUserPassword(event)">
+                            <div style="display: grid; gap: 15px;">
+                                <div class="form-group">
+                                    <label style="display: block; margin-bottom: 8px; color: rgba(255,255,255,0.7); font-size: 14px;">Current Password</label>
+                                    <input type="password" id="user-settings-current-password" placeholder="Enter current password" required
+                                        style="width: 100%; padding: 14px 16px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; color: #fff; font-size: 15px;">
+                                </div>
+                                <div class="form-group">
+                                    <label style="display: block; margin-bottom: 8px; color: rgba(255,255,255,0.7); font-size: 14px;">New Password</label>
+                                    <input type="password" id="user-settings-new-password" placeholder="Enter new password (min 8 characters)" required minlength="8"
+                                        style="width: 100%; padding: 14px 16px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; color: #fff; font-size: 15px;">
+                                </div>
+                                <div class="form-group">
+                                    <label style="display: block; margin-bottom: 8px; color: rgba(255,255,255,0.7); font-size: 14px;">Confirm New Password</label>
+                                    <input type="password" id="user-settings-confirm-password" placeholder="Confirm new password" required
+                                        style="width: 100%; padding: 14px 16px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; color: #fff; font-size: 15px;">
+                                </div>
+                                <button type="submit" style="width: 100%; padding: 14px; background: linear-gradient(135deg, #f59e0b, #d97706); border: none; border-radius: 12px; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                    <i class="fas fa-key"></i> Update Password
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Redemption Success Modal -->
+    <div class="redeem-success" id="redeemSuccessModal">
+        <div class="success-content">
+            <div class="success-icon">
+                <i class="fas fa-check"></i>
+            </div>
+            <h2>Congratulations! 🎉</h2>
+            <p id="successMessage">You have successfully redeemed your gift card!</p>
+            <div class="redemption-code">
+                <label>Your Redemption Code</label>
+                <div class="code" id="redemptionCodeDisplay">XXXX-XXXX-XXXX</div>
+            </div>
+            <div>
+                <button class="btn-copy-code" onclick="copyRedemptionCode()">
+                    <i class="fas fa-copy"></i> Copy Code
+                </button>
+                <button class="btn-close-success" onclick="closeSuccessModal()">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+    
+    <!-- Authentication Check -->
+    <script>
+        // API Base URL - dynamically detect the server address
+        const API_BASE = window.location.origin + '/api';
+        
+        // Prevent caching of this page
+        if (window.performance && window.performance.navigation.type === window.performance.navigation.TYPE_BACK_FORWARD) {
+            // Page was loaded via back/forward button - force reload to check auth
+            window.location.reload();
+        }
+        
+        // Check authentication on page load
+        (function() {
+            const token = localStorage.getItem('userToken') || sessionStorage.getItem('userToken');
+            const userData = localStorage.getItem('userData') || sessionStorage.getItem('userData');
+            
+            if (!token || !userData) {
+                // Not logged in, redirect to login page
+                window.location.replace('login.html');
+                return;
+            }
+            
+            // Validate user data structure
+            let user;
+            try {
+                user = JSON.parse(userData);
+                if (!user || !user.id || !user.firstName || !user.email) {
+                    throw new Error('Invalid user data');
+                }
+            } catch (e) {
+                console.error('Invalid session data, clearing and redirecting:', e);
+                localStorage.removeItem('userToken');
+                localStorage.removeItem('userData');
+                sessionStorage.removeItem('userToken');
+                sessionStorage.removeItem('userData');
+                window.location.replace('login.html');
+                return;
+            }
+            
+            // User is logged in, display user info
+            try {
+                document.getElementById('userName').textContent = `${user.firstName} ${user.lastName}`;
+                document.getElementById('userEmail').textContent = user.email;
+                document.getElementById('userAvatar').textContent = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
+                
+                // Store user info globally for obstacle reporting
+                window.currentUser = user;
+                
+                // Fetch and display credit points in header
+                if (user.id) {
+                    fetch(`/api/users/${user.id}/credits`)
+                        .then(res => res.json())
+                        .then(credits => {
+                            if (credits && credits.credit_points !== undefined) {
+                                document.getElementById('headerCredits').textContent = credits.credit_points;
+                            }
+                        })
+                        .catch(err => console.log('Could not fetch credits:', err));
+                }
+            } catch (e) {
+                console.error('Error parsing user data:', e);
+            }
+        })();
+        
+        // Create floating particles
+        (function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            if (!particlesContainer) return;
+            
+            const particleCount = 30;
+            const colors = ['#00d4ff', '#6366f1', '#10b981', '#f59e0b'];
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.width = (Math.random() * 4 + 2) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 15 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        })();
+        
+        // Global variables for credits
+        let userCredits = 0;
+        let giftCards = [];
+        
+        // Open Dashboard
+        async function openDashboard() {
+            const userData = localStorage.getItem('userData') || sessionStorage.getItem('userData');
+            if (!userData) return;
+            
+            try {
+                const user = JSON.parse(userData);
+                
+                // Populate dashboard
+                document.getElementById('dashAvatar').textContent = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`;
+                document.getElementById('dashName').textContent = `${user.firstName} ${user.lastName}`;
+                document.getElementById('dashEmail').textContent = user.email;
+                document.getElementById('dashFullName').textContent = `${user.firstName} ${user.lastName}`;
+                document.getElementById('dashEmailInfo').textContent = user.email;
+                document.getElementById('dashPhone').textContent = user.phone ? `+91 ${user.phone}` : 'Not provided';
+                
+                // Format join date
+                if (user.createdAt) {
+                    const joinDate = new Date(user.createdAt);
+                    document.getElementById('dashJoined').textContent = joinDate.toLocaleDateString('en-IN', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                } else {
+                    document.getElementById('dashJoined').textContent = 'Recently';
+                }
+                
+                // Fetch user credits from server
+                if (user.id) {
+                    try {
+                        const response = await fetch(`/api/users/${user.id}/credits`);
+                        if (response.ok) {
+                            const credits = await response.json();
+                            userCredits = credits.credit_points || 0;
+                            document.getElementById('userCredits').textContent = userCredits;
+                            document.getElementById('statTotalEarned').textContent = credits.total_earned_points || 0;
+                            document.getElementById('statVerifiedHazards').textContent = credits.verified_hazards_count || 0;
+                            document.getElementById('statRedeemed').textContent = credits.total_redeemed_points || 0;
+                        }
+                    } catch (err) {
+                        console.error('Error fetching credits:', err);
+                    }
+                }
+                
+                // Load user stats from localStorage
+                const userStats = JSON.parse(localStorage.getItem('userStats') || '{}');
+                document.getElementById('statRoutes').textContent = userStats.routes || 0;
+                
+                // Reset to main section
+                document.getElementById('mainDashSection').style.display = 'block';
+                document.getElementById('giftCardsSection').classList.remove('active');
+                
+                // Show modal
+                document.getElementById('dashboardModal').classList.add('active');
+            } catch (e) {
+                console.error('Error opening dashboard:', e);
+            }
+        }
+        
+        // Close Dashboard
+        function closeDashboard() {
+            document.getElementById('dashboardModal').classList.remove('active');
+            hideGiftCards();
+        }
+        
+        // Show Gift Cards Section
+        async function showGiftCards() {
+            document.getElementById('mainDashSection').style.display = 'none';
+            document.getElementById('giftCardsSection').classList.add('active');
+            
+            // Load gift cards
+            try {
+                const response = await fetch('/api/gift-cards');
+                if (response.ok) {
+                    giftCards = await response.json();
+                    renderGiftCards();
+                }
+            } catch (err) {
+                console.error('Error loading gift cards:', err);
+                document.getElementById('giftCardsGrid').innerHTML = `
+                    <div style="grid-column: span 2; text-align: center; padding: 40px; color: rgba(255,255,255,0.5);">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 30px; margin-bottom: 10px;"></i>
+                        <p>Failed to load gift cards</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Hide Gift Cards Section
+        function hideGiftCards() {
+            document.getElementById('mainDashSection').style.display = 'block';
+            document.getElementById('giftCardsSection').classList.remove('active');
+        }
+
+        // ==================== USER SETTINGS FUNCTIONS ====================
+
+        // Show User Settings Section
+        async function showUserSettings() {
+            document.getElementById('mainDashSection').style.display = 'none';
+            document.getElementById('giftCardsSection').classList.remove('active');
+            document.getElementById('transactionHistorySection').classList.remove('active');
+            document.getElementById('userSettingsSection').style.display = 'block';
+            
+            // Load current user data
+            await loadUserSettings();
+        }
+
+        // Hide User Settings Section
+        function hideUserSettings() {
+            document.getElementById('userSettingsSection').style.display = 'none';
+            document.getElementById('mainDashSection').style.display = 'block';
+        }
+
+        // Load User Settings
+        async function loadUserSettings() {
+            const userDataStr = localStorage.getItem('userData') || sessionStorage.getItem('userData');
+            if (!userDataStr) return;
+
+            try {
+                const user = JSON.parse(userDataStr);
+                const response = await fetch(`${API_BASE}/users/${user.id}/profile`);
+                
+                if (response.ok) {
+                    const profileData = await response.json();
+                    document.getElementById('user-settings-firstname').value = profileData.first_name || '';
+                    document.getElementById('user-settings-lastname').value = profileData.last_name || '';
+                    document.getElementById('user-settings-email').value = profileData.email || '';
+                    document.getElementById('user-settings-phone').value = profileData.phone || '';
+                }
+            } catch (error) {
+                console.error('Error loading user settings:', error);
+            }
+        }
+
+        // Update User Profile
+        async function updateUserProfile(event) {
+            event.preventDefault();
+            
+            const userDataStr = localStorage.getItem('userData') || sessionStorage.getItem('userData');
+            if (!userDataStr) {
+                showToast('Please log in to update profile', 'error');
+                return;
+            }
+
+            const user = JSON.parse(userDataStr);
+            const firstName = document.getElementById('user-settings-firstname').value.trim();
+            const lastName = document.getElementById('user-settings-lastname').value.trim();
+            const email = document.getElementById('user-settings-email').value.trim();
+            const phone = document.getElementById('user-settings-phone').value.trim();
+
+            if (!firstName || !lastName || !email || !phone) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/users/${user.id}/profile`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        first_name: firstName,
+                        last_name: lastName,
+                        email: email,
+                        phone: phone
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    // Update local/session storage
+                    const updatedUser = { ...user, ...result.user };
+                    const storage = localStorage.getItem('userData') ? localStorage : sessionStorage;
+                    storage.setItem('userData', JSON.stringify(updatedUser));
+                    
+                    // Update UI
+                    document.getElementById('userName').textContent = result.user.first_name + ' ' + result.user.last_name;
+                    document.getElementById('userEmail').textContent = result.user.email;
+                    document.getElementById('dashName').textContent = result.user.first_name + ' ' + result.user.last_name;
+                    document.getElementById('dashEmail').textContent = result.user.email;
+                    document.getElementById('dashFullName').textContent = result.user.first_name + ' ' + result.user.last_name;
+                    document.getElementById('dashEmailInfo').textContent = result.user.email;
+                    document.getElementById('dashPhone').textContent = result.user.phone;
+                    
+                    // Update avatar
+                    const initials = (result.user.first_name.charAt(0) + result.user.last_name.charAt(0)).toUpperCase();
+                    document.getElementById('userAvatar').textContent = initials;
+                    document.getElementById('dashAvatar').textContent = initials;
+                    
+                    showToast('Profile updated successfully!', 'success');
+                } else {
+                    showToast(result.error || 'Failed to update profile', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                showToast('Error updating profile', 'error');
+            }
+        }
+
+        // Update User Password
+        async function updateUserPassword(event) {
+            event.preventDefault();
+            
+            const userDataStr = localStorage.getItem('userData') || sessionStorage.getItem('userData');
+            if (!userDataStr) {
+                showToast('Please log in to change password', 'error');
+                return;
+            }
+
+            const user = JSON.parse(userDataStr);
+            
+            if (!user || !user.id) {
+                showToast('Session expired. Please log out and log in again.', 'error');
+                return;
+            }
+            
+            const currentPassword = document.getElementById('user-settings-current-password').value;
+            const newPassword = document.getElementById('user-settings-new-password').value;
+            const confirmPassword = document.getElementById('user-settings-confirm-password').value;
+
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                showToast('Please fill in all password fields', 'error');
+                return;
+            }
+
+            if (newPassword.length < 8) {
+                showToast('New password must be at least 8 characters', 'error');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showToast('New passwords do not match', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/users/${user.id}/password`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        currentPassword: currentPassword,
+                        newPassword: newPassword
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    showToast('Password changed successfully!', 'success');
+                    // Clear form
+                    document.getElementById('user-settings-current-password').value = '';
+                    document.getElementById('user-settings-new-password').value = '';
+                    document.getElementById('user-settings-confirm-password').value = '';
+                } else {
+                    showToast(result.error || 'Failed to change password', 'error');
+                }
+            } catch (error) {
+                console.error('Error changing password:', error);
+                showToast('Error changing password. Please check your connection.', 'error');
+            }
+        }
+        
+        // Render Gift Cards
+        function renderGiftCards() {
+            const grid = document.getElementById('giftCardsGrid');
+            
+            if (giftCards.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: span 2; text-align: center; padding: 40px; color: rgba(255,255,255,0.5);">
+                        <i class="fas fa-gift" style="font-size: 30px; margin-bottom: 10px;"></i>
+                        <p>No gift cards available at the moment</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Brand logo fallbacks (emojis)
+            const brandFallbacks = {
+                'Amazon': '🛒',
+                'Swiggy': '🍔',
+                'Zomato': '🍕',
+                'BookMyShow': '🎬',
+                'Flipkart': '🛍️',
+                'Paytm': '💳',
+                'Google Play': '🎮',
+                'Google': '🎮'
+            };
+            
+            grid.innerHTML = giftCards.map(card => {
+                const canAfford = userCredits >= card.points_required;
+                const isUrl = card.image_url && card.image_url.startsWith('http');
+                const fallback = brandFallbacks[card.brand] || '🎁';
+                
+                const iconHtml = isUrl 
+                    ? `<div class="gift-card-icon"><img src="${card.image_url}" alt="${card.brand}" onerror="this.parentElement.innerHTML='${fallback}'; this.parentElement.classList.add('fallback');"></div>`
+                    : `<div class="gift-card-icon fallback">${card.image_url || fallback}</div>`;
+                
+                return `
+                    <div class="gift-card ${canAfford ? '' : 'disabled'}" onclick="${canAfford ? `redeemGiftCard(${card.id})` : 'showInsufficientPoints(' + card.points_required + ')'}">
+                        ${iconHtml}
+                        <div class="gift-card-details">
+                            <div class="gift-card-name">${card.name}</div>
+                            <div class="gift-card-brand">${card.brand}</div>
+                            <div class="gift-card-value">₹${card.value}</div>
+                            <div class="gift-card-points">${card.points_required} pts</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Show insufficient points message
+        function showInsufficientPoints(required) {
+            const needed = required - userCredits;
+            alert(`You need ${needed} more points to redeem this gift card!\n\nTip: Report hazards and get them verified to earn 60 points each!`);
+        }
+        
+        // Create confetti effect
+        function createConfetti() {
+            const confettiContainer = document.createElement('div');
+            confettiContainer.id = 'confetti-container';
+            confettiContainer.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999999;overflow:hidden;';
+            document.body.appendChild(confettiContainer);
+            
+            const colors = ['#ffd700', '#ff6b6b', '#4ecdc4', '#45b7d1', '#96e6a1', '#f7dc6f', '#bb8fce', '#85c1e9'];
+            const shapes = ['square', 'circle'];
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                const left = Math.random() * 100;
+                const animDuration = 2 + Math.random() * 2;
+                const delay = Math.random() * 0.5;
+                const size = 8 + Math.random() * 8;
+                
+                confetti.style.cssText = `
+                    position:absolute;
+                    top:-20px;
+                    left:${left}%;
+                    width:${size}px;
+                    height:${size}px;
+                    background:${color};
+                    border-radius:${shape === 'circle' ? '50%' : '2px'};
+                    animation:confetti ${animDuration}s ease-out ${delay}s forwards;
+                    transform:rotate(${Math.random() * 360}deg);
+                `;
+                confettiContainer.appendChild(confetti);
+            }
+            
+            setTimeout(() => confettiContainer.remove(), 4500);
+        }
+        
+        // Redeem Gift Card
+        async function redeemGiftCard(cardId) {
+            const card = giftCards.find(c => c.id === cardId);
+            if (!card) {
+                console.error('Gift card not found:', cardId);
+                return;
+            }
+            
+            // Better confirmation with custom styling simulation
+            if (!confirm(`🎁 Redeem "${card.name}" for ${card.points_required} points?\n\n💰 Your balance: ${userCredits} points\n💳 After redemption: ${userCredits - card.points_required} points`)) {
+                return;
+            }
+            
+            // Get user data with fallback
+            let userData;
+            try {
+                const localData = localStorage.getItem('userData');
+                const sessionData = sessionStorage.getItem('userData');
+                userData = JSON.parse(localData || sessionData || '{}');
+            } catch (e) {
+                console.error('Error parsing user data:', e);
+                alert('Session error. Please log in again.');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            if (!userData || !userData.id) {
+                alert('Please log in again to redeem gift cards.');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Show loading state on clicked card
+            const allCards = document.querySelectorAll('.gift-card');
+            allCards.forEach(c => c.style.pointerEvents = 'none');
+            
+            try {
+                const response = await fetch(`/api/users/${userData.id}/redeem`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ giftCardId: cardId })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Update local credits
+                    userCredits = result.remainingPoints;
+                    document.getElementById('userCredits').textContent = userCredits;
+                    
+                    // Update header credits too
+                    const headerCredits = document.getElementById('headerCredits');
+                    if (headerCredits) {
+                        headerCredits.textContent = userCredits;
+                    }
+                    
+                    // Show success modal with confetti
+                    document.getElementById('successMessage').textContent = 
+                        `You've successfully redeemed ${card.name}!`;
+                    document.getElementById('redemptionCodeDisplay').textContent = result.redemptionCode;
+                    document.getElementById('redeemSuccessModal').classList.add('active');
+                    
+                    // Create confetti celebration
+                    createConfetti();
+                    
+                    // Re-render gift cards with updated points
+                    setTimeout(() => renderGiftCards(), 300);
+                } else {
+                    throw new Error(result.error || 'Redemption failed');
+                }
+            } catch (err) {
+                console.error('Error redeeming gift card:', err);
+                alert(`Failed to redeem: ${err.message}\n\nPlease try again or contact support.`);
+                // Re-enable cards
+                allCards.forEach(c => c.style.pointerEvents = '');
+            }
+        }
+        
+        // Copy redemption code with better feedback
+        function copyRedemptionCode() {
+            const code = document.getElementById('redemptionCodeDisplay').textContent;
+            
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(() => {
+                    showCopySuccess();
+                }).catch(() => {
+                    fallbackCopy(code);
+                });
+            } else {
+                fallbackCopy(code);
+            }
+        }
+        
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showCopySuccess();
+            } catch (e) {
+                alert('Please manually copy: ' + text);
+            }
+            document.body.removeChild(textarea);
+        }
+        
+        function showCopySuccess() {
+            const btn = document.querySelector('.btn-copy-code');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            btn.style.background = '#28a745';
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.style.background = '';
+            }, 2000);
+        }
+        
+        // Close success modal with animation
+        function closeSuccessModal() {
+            const modal = document.getElementById('redeemSuccessModal');
+            modal.style.animation = 'fadeOut 0.3s ease forwards';
+            setTimeout(() => {
+                modal.classList.remove('active');
+                modal.style.animation = '';
+                // Refresh dashboard data
+                openDashboard();
+            }, 300);
+        }
+        
+        // Close modal on outside click
+        document.getElementById('dashboardModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDashboard();
+            }
+        });
+        
+        document.getElementById('redeemSuccessModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSuccessModal();
+            }
+        });
+        
+        // Logout function
+        function logoutUser() {
+            // Clear all user-related data from storage
+            localStorage.removeItem('userToken');
+            localStorage.removeItem('userData');
+            localStorage.removeItem('userStats');
+            sessionStorage.removeItem('userToken');
+            sessionStorage.removeItem('userData');
+            sessionStorage.removeItem('userStats');
+            
+            // Clear global user object
+            window.currentUser = null;
+            
+            // Force a full page reload to clear any cached state
+            window.location.replace('login.html');
+        }
+        
+        // Interactive gift card hover effect
+        document.addEventListener('mousemove', function(e) {
+            const cards = document.querySelectorAll('.gift-card');
+            cards.forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+                card.style.setProperty('--x', x + '%');
+                card.style.setProperty('--y', y + '%');
+            });
+        });
+        
+        // Add smooth number animations
+        function animateNumber(element, target, duration = 1000) {
+            const start = parseInt(element.textContent) || 0;
+            const increment = (target - start) / (duration / 16);
+            let current = start;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if ((increment > 0 && current >= target) || (increment < 0 && current <= target)) {
+                    element.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.round(current);
+                }
+            }, 16);
+        }
+        
+        // Enhance dashboard opening with animations
+        const originalOpenDashboard = openDashboard;
+        openDashboard = async function() {
+            await originalOpenDashboard();
+            
+            // Animate stats when dashboard opens
+            setTimeout(() => {
+                const statElements = document.querySelectorAll('.stat-box .stat-value');
+                statElements.forEach(el => {
+                    const value = parseInt(el.textContent) || 0;
+                    if (value > 0) {
+                        el.textContent = '0';
+                        animateNumber(el, value, 800);
+                    }
+                });
+            }, 300);
+        };
+        
+        // Add keyboard support for modals
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (document.getElementById('redeemSuccessModal').classList.contains('active')) {
+                    closeSuccessModal();
+                } else if (document.getElementById('dashboardModal').classList.contains('active')) {
+                    closeDashboard();
+                }
+            }
+        });
+
+        // ==================== Profile Photo Functions ====================
+        
+        // Upload profile photo
+        async function uploadProfilePhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // Validate file type
+            const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            if (!validTypes.includes(file.type)) {
+                alert('Please upload a valid image file (JPEG, PNG, GIF, or WebP)');
+                return;
+            }
+            
+            // Validate file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Image size must be less than 5MB');
+                return;
+            }
+            
+            // Show upload progress
+            const progressEl = document.getElementById('avatarUploadProgress');
+            progressEl.classList.add('active');
+            
+            try {
+                // Get user data
+                const userData = JSON.parse(localStorage.getItem('userData') || sessionStorage.getItem('userData') || '{}');
+                if (!userData.id) {
+                    throw new Error('User not logged in');
+                }
+                
+                // Create form data
+                const formData = new FormData();
+                formData.append('photo', file);
+                formData.append('userId', userData.id);
+                
+                // Upload to server
+                const response = await fetch('/api/users/profile-photo', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Upload failed');
+                }
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Update avatar display
+                    const avatarEl = document.getElementById('dashAvatar');
+                    avatarEl.innerHTML = `<img src="${result.photoUrl}?t=${Date.now()}" alt="Profile Photo">`;
+                    
+                    // Update header avatar if exists
+                    const headerAvatar = document.querySelector('.user-avatar');
+                    if (headerAvatar) {
+                        headerAvatar.innerHTML = `<img src="${result.photoUrl}?t=${Date.now()}" alt="Profile" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+                    }
+                    
+                    // Save photo URL to user data
+                    userData.profilePhoto = result.photoUrl;
+                    localStorage.setItem('userData', JSON.stringify(userData));
+                    if (sessionStorage.getItem('userData')) {
+                        sessionStorage.setItem('userData', JSON.stringify(userData));
+                    }
+                    
+                    // Show success message
+                    showToast('Profile photo updated successfully!', 'success');
+                } else {
+                    throw new Error(result.error || 'Upload failed');
+                }
+            } catch (err) {
+                console.error('Error uploading photo:', err);
+                alert('Failed to upload photo. Please try again.');
+            } finally {
+                progressEl.classList.remove('active');
+                event.target.value = ''; // Reset file input
+            }
+        }
+        
+        // Toast notification function
+        function showToast(message, type = 'info') {
+            const existingToast = document.querySelector('.toast-notification');
+            if (existingToast) existingToast.remove();
+            
+            const toast = document.createElement('div');
+            toast.className = `toast-notification ${type}`;
+            toast.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-times-circle' : 'fa-info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                padding: 14px 24px;
+                background: ${type === 'success' ? 'linear-gradient(135deg, #28a745, #20c997)' : type === 'error' ? 'linear-gradient(135deg, #dc3545, #e91e63)' : 'linear-gradient(135deg, #00d4ff, #0099ff)'};
+                color: white;
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                z-index: 100000;
+                animation: slideInDown 0.4s ease, fadeOut 0.4s ease 2.5s forwards;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+                font-weight: 500;
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        // ==================== Transaction History Functions ====================
+        
+        let allTransactions = [];
+        
+        // Show transaction history section
+        async function showTransactionHistory() {
+            document.getElementById('mainDashSection').style.display = 'none';
+            document.getElementById('giftCardsSection').classList.remove('active');
+            document.getElementById('transactionHistorySection').classList.add('active');
+            
+            // Load transaction history
+            await loadTransactionHistory();
+        }
+        
+        // Hide transaction history section
+        function hideTransactionHistory() {
+            document.getElementById('transactionHistorySection').classList.remove('active');
+            document.getElementById('mainDashSection').style.display = 'block';
+        }
+        
+        // Load transaction history from server
+        async function loadTransactionHistory() {
+            const listContainer = document.getElementById('transactionList');
+            
+            try {
+                const userData = JSON.parse(localStorage.getItem('userData') || sessionStorage.getItem('userData') || '{}');
+                if (!userData.id) {
+                    throw new Error('User not logged in');
+                }
+                
+                // Fetch credit history
+                const response = await fetch(`/api/users/${userData.id}/credits/history?limit=50`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to load history');
+                }
+                
+                allTransactions = await response.json();
+                renderTransactions(allTransactions);
+                
+            } catch (err) {
+                console.error('Error loading transaction history:', err);
+                listContainer.innerHTML = `
+                    <div class="no-transactions">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p>Failed to load transaction history</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Render transactions
+        function renderTransactions(transactions) {
+            const listContainer = document.getElementById('transactionList');
+            
+            if (!transactions || transactions.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="no-transactions">
+                        <i class="fas fa-receipt"></i>
+                        <p>No transactions yet</p>
+                        <p style="font-size: 12px; margin-top: 10px; color: rgba(255,255,255,0.4);">
+                            Earn points by reporting hazards!
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+            
+            listContainer.innerHTML = transactions.map((tx, index) => {
+                const isEarned = tx.points > 0;
+                const iconClass = tx.type === 'bonus' ? 'bonus' : (isEarned ? 'earned' : 'redeemed');
+                const icon = tx.type === 'bonus' ? 'fa-star' : (isEarned ? 'fa-plus-circle' : 'fa-minus-circle');
+                const amountClass = isEarned ? 'positive' : 'negative';
+                
+                const date = new Date(tx.created_at);
+                const formattedDate = date.toLocaleDateString('en-IN', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                return `
+                    <div class="transaction-item" style="animation-delay: ${index * 0.05}s;">
+                        <div class="transaction-icon ${iconClass}">
+                            <i class="fas ${icon}"></i>
+                        </div>
+                        <div class="transaction-details">
+                            <div class="transaction-title">${tx.description || getTransactionTitle(tx.type)}</div>
+                            <div class="transaction-date">${formattedDate}</div>
+                        </div>
+                        <div class="transaction-amount ${amountClass}">
+                            ${Math.abs(tx.points)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Get transaction title based on type
+        function getTransactionTitle(type) {
+            const titles = {
+                'hazard_verified': 'Hazard Report Verified',
+                'redemption': 'Gift Card Redeemed',
+                'bonus': 'Bonus Points',
+                'signup': 'Welcome Bonus',
+                'referral': 'Referral Bonus',
+                'deduction': 'Points Deducted'
+            };
+            return titles[type] || 'Transaction';
+        }
+        
+        // Filter transactions by type
+        function filterTransactions(filter) {
+            // Update tab UI
+            document.querySelectorAll('.transaction-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.filter === filter) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // Filter transactions
+            let filtered = allTransactions;
+            if (filter === 'earned') {
+                filtered = allTransactions.filter(tx => tx.points > 0);
+            } else if (filter === 'redeemed') {
+                filtered = allTransactions.filter(tx => tx.points < 0);
+            }
+            
+            renderTransactions(filtered);
+        }
+        
+        // Update openDashboard to show profile photo
+        const baseOpenDashboard = openDashboard;
+        openDashboard = async function() {
+            await baseOpenDashboard();
+            
+            // Check if user has profile photo
+            try {
+                const userData = JSON.parse(localStorage.getItem('userData') || sessionStorage.getItem('userData') || '{}');
+                if (userData.profilePhoto) {
+                    const avatarEl = document.getElementById('dashAvatar');
+                    avatarEl.innerHTML = `<img src="${userData.profilePhoto}" alt="Profile Photo">`;
+                }
+            } catch (e) {
+                console.error('Error loading profile photo:', e);
+            }
+            
+            // Reset sections
+            document.getElementById('transactionHistorySection').classList.remove('active');
+        };
+    </script>
+    
+    <script src="script.js"></script>
+</body>
+</html>

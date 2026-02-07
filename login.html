@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPath AI - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .bg-animation span {
+            position: absolute;
+            display: block;
+            width: 20px;
+            height: 20px;
+            background: rgba(0, 212, 255, 0.1);
+            animation: move 25s infinite;
+            bottom: -150px;
+            border-radius: 50%;
+        }
+
+        .bg-animation span:nth-child(1) { left: 25%; width: 80px; height: 80px; animation-delay: 0s; }
+        .bg-animation span:nth-child(2) { left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s; }
+        .bg-animation span:nth-child(3) { left: 70%; width: 20px; height: 20px; animation-delay: 4s; }
+        .bg-animation span:nth-child(4) { left: 40%; width: 60px; height: 60px; animation-delay: 0s; animation-duration: 18s; }
+        .bg-animation span:nth-child(5) { left: 65%; width: 20px; height: 20px; animation-delay: 0s; }
+        .bg-animation span:nth-child(6) { left: 75%; width: 110px; height: 110px; animation-delay: 3s; }
+        .bg-animation span:nth-child(7) { left: 35%; width: 150px; height: 150px; animation-delay: 7s; }
+        .bg-animation span:nth-child(8) { left: 50%; width: 25px; height: 25px; animation-delay: 15s; animation-duration: 45s; }
+        .bg-animation span:nth-child(9) { left: 20%; width: 15px; height: 15px; animation-delay: 2s; animation-duration: 35s; }
+        .bg-animation span:nth-child(10) { left: 85%; width: 150px; height: 150px; animation-delay: 0s; animation-duration: 11s; }
+
+        @keyframes move {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; }
+        }
+
+        /* Main Container */
+        .auth-container {
+            width: 100%;
+            max-width: 480px;
+            perspective: 1000px;
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            transition: transform 0.6s ease;
+            transform-style: preserve-3d;
+        }
+
+        /* Logo Section */
+        .logo-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-section .icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #00d4ff, #0099ff);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 36px;
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .logo-section h1 {
+            color: #fff;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .logo-section p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+        }
+
+        /* Role Selector */
+        .role-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .role-btn i {
+            font-size: 24px;
+        }
+
+        .role-btn.active {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.15);
+            color: #00d4ff;
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .role-btn:hover:not(.active) {
+            border-color: rgba(255, 255, 255, 0.4);
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .role-btn.admin-role.active {
+            border-color: #ffc107;
+            background: rgba(255, 193, 7, 0.15);
+            color: #ffc107;
+            box-shadow: 0 5px 20px rgba(255, 193, 7, 0.3);
+        }
+
+        /* Tab Switcher */
+        .tab-switcher {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #00d4ff, #0099ff);
+            color: #fff;
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .tab-btn:hover:not(.active) {
+            color: #fff;
+        }
+
+        /* Form Styles */
+        .form-container {
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.5);
+            transition: color 0.3s;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 15px 14px 45px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: #00d4ff;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .input-wrapper input:focus + i,
+        .input-wrapper input:focus ~ i {
+            color: #00d4ff;
+        }
+
+        .input-wrapper input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Name Row */
+        .name-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* OTP Section */
+        .otp-section {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .otp-section.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .otp-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .otp-row input {
+            flex: 1;
+        }
+
+        .otp-btn {
+            padding: 14px 20px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .otp-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .otp-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .otp-timer {
+            color: #ffc107;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .otp-verified {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #28a745;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        /* Password Strength */
+        .password-strength {
+            margin-top: 10px;
+        }
+
+        .strength-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+        }
+
+        .strength-fill.weak { width: 25%; background: #dc3545; }
+        .strength-fill.fair { width: 50%; background: #ffc107; }
+        .strength-fill.good { width: 75%; background: #17a2b8; }
+        .strength-fill.strong { width: 100%; background: #28a745; }
+
+        .strength-text {
+            font-size: 12px;
+            margin-top: 5px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #00d4ff, #0099ff);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .submit-btn .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        .submit-btn.loading .spinner {
+            display: block;
+        }
+
+        .submit-btn.loading span {
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Forgot Password */
+        .forgot-password {
+            text-align: right;
+            margin-top: -10px;
+            margin-bottom: 20px;
+        }
+
+        .forgot-password a {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .forgot-password a:hover {
+            color: #00d4ff;
+        }
+
+        /* Messages */
+        .message {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .message.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .message.error {
+            background: rgba(220, 53, 69, 0.2);
+            border: 1px solid rgba(220, 53, 69, 0.5);
+            color: #ff6b6b;
+        }
+
+        .message.success {
+            background: rgba(40, 167, 69, 0.2);
+            border: 1px solid rgba(40, 167, 69, 0.5);
+            color: #51cf66;
+        }
+
+        /* Remember Me */
+        .remember-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .remember-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #00d4ff;
+            cursor: pointer;
+        }
+
+        .remember-row label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* Terms */
+        .terms {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .terms a {
+            color: #00d4ff;
+            text-decoration: none;
+        }
+
+        .terms a:hover {
+            text-decoration: underline;
+        }
+
+        /* Eye Toggle */
+        .eye-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .eye-toggle:hover {
+            color: #00d4ff;
+        }
+
+        /* Admin Styles */
+        .admin-badge {
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            color: #1a1a2e;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .admin-badge i {
+            font-size: 20px;
+        }
+
+        .admin-btn {
+            background: linear-gradient(135deg, #ffc107, #ff9800) !important;
+        }
+
+        .admin-btn:hover {
+            box-shadow: 0 10px 30px rgba(255, 193, 7, 0.4) !important;
+        }
+
+        .admin-note {
+            margin-top: 20px;
+            padding: 12px 15px;
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .admin-note i {
+            color: #ffc107;
+            margin-top: 2px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 520px) {
+            .auth-card {
+                padding: 30px 20px;
+            }
+
+            .name-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .logo-section h1 {
+                font-size: 24px;
+            }
+
+            .logo-section .icon {
+                width: 70px;
+                height: 70px;
+                font-size: 30px;
+            }
+
+            .tab-btn {
+                font-size: 14px;
+                padding: 10px;
+            }
+
+            .otp-row {
+                flex-direction: column;
+            }
+
+            .otp-btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 360px) {
+            body {
+                padding: 10px;
+            }
+
+            .auth-card {
+                padding: 25px 15px;
+            }
+
+            .input-wrapper input {
+                padding: 12px 12px 12px 40px;
+                font-size: 14px;
+            }
+
+            .submit-btn {
+                padding: 14px;
+            }
+        }
+
+        /* Success Animation */
+        .success-checkmark {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: block;
+            stroke-width: 2;
+            stroke: #28a745;
+            stroke-miterlimit: 10;
+            margin: 20px auto;
+            box-shadow: inset 0 0 0 #28a745;
+            animation: fill 0.4s ease-in-out 0.4s forwards, scale 0.3s ease-in-out 0.9s both;
+        }
+
+        .success-checkmark circle {
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            stroke-width: 2;
+            stroke-miterlimit: 10;
+            stroke: #28a745;
+            fill: none;
+            animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        }
+
+        .success-checkmark path {
+            transform-origin: 50% 50%;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+        }
+
+        @keyframes stroke {
+            100% { stroke-dashoffset: 0; }
+        }
+
+        @keyframes fill {
+            100% { box-shadow: inset 0 0 0 30px rgba(40, 167, 69, 0.1); }
+        }
+
+        @keyframes scale {
+            0%, 100% { transform: none; }
+            50% { transform: scale3d(1.1, 1.1, 1); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-animation">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <!-- Logo Section -->
+            <div class="logo-section">
+                <div class="icon">
+                    <i class="fas fa-route"></i>
+                </div>
+                <h1>SmartPath AI</h1>
+                <p>Intelligent Navigation System</p>
+            </div>
+
+            <!-- Role Selector -->
+            <div class="role-selector">
+                <button class="role-btn active" data-role="user">
+                    <i class="fas fa-user"></i>
+                    <span>User</span>
+                </button>
+                <button class="role-btn" data-role="admin">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Admin</span>
+                </button>
+            </div>
+
+            <!-- Tab Switcher (for user) -->
+            <div class="tab-switcher" id="userTabs">
+                <button class="tab-btn active" data-tab="login">Login</button>
+                <button class="tab-btn" data-tab="signup">Sign Up</button>
+            </div>
+
+            <!-- Messages -->
+            <div id="message" class="message">
+                <i class="fas fa-info-circle"></i>
+                <span id="messageText"></span>
+            </div>
+
+            <!-- Login Form -->
+            <div id="loginForm" class="form-container active">
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <div class="input-wrapper">
+                            <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                            <i class="fas fa-lock"></i>
+                            <span class="eye-toggle" onclick="togglePassword('loginPassword', this)">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="forgot-password">
+                        <a href="#" onclick="showForgotPassword()">Forgot Password?</a>
+                    </div>
+
+                    <div class="remember-row">
+                        <input type="checkbox" id="rememberMe">
+                        <label for="rememberMe">Remember me</label>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="loginBtn">
+                        <span>Login</span>
+                        <div class="spinner"></div>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signupForm" class="form-container">
+                <form onsubmit="handleSignup(event)">
+                    <div class="name-row">
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="firstName" placeholder="First name" required>
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="lastName" placeholder="Last name" required>
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <div class="input-wrapper">
+                            <input type="email" id="signupEmail" placeholder="Enter your email" required>
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <div class="input-wrapper">
+                            <input type="tel" id="phoneNumber" placeholder="Enter phone number" required pattern="[0-9]{10}">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div class="otp-section" id="otpSection">
+                            <div class="otp-row">
+                                <div class="input-wrapper">
+                                    <input type="text" id="otpInput" placeholder="Enter OTP" maxlength="6" pattern="[0-9]{6}">
+                                    <i class="fas fa-key"></i>
+                                </div>
+                                <button type="button" class="otp-btn" id="sendOtpBtn" onclick="sendOTP()">Send OTP</button>
+                            </div>
+                            <div class="otp-timer" id="otpTimer" style="display: none;">
+                                Resend OTP in <span id="timerCount">30</span>s
+                            </div>
+                            <div class="otp-verified" id="otpVerified" style="display: none;">
+                                <i class="fas fa-check-circle"></i>
+                                Phone number verified!
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="signupPassword" placeholder="Create password" required minlength="8" oninput="checkPasswordStrength(this.value)">
+                            <i class="fas fa-lock"></i>
+                            <span class="eye-toggle" onclick="togglePassword('signupPassword', this)">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                        <div class="password-strength">
+                            <div class="strength-bar">
+                                <div class="strength-fill" id="strengthFill"></div>
+                            </div>
+                            <div class="strength-text" id="strengthText"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="confirmPassword" placeholder="Confirm password" required>
+                            <i class="fas fa-lock"></i>
+                            <span class="eye-toggle" onclick="togglePassword('confirmPassword', this)">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="signupBtn">
+                        <span>Create Account</span>
+                        <div class="spinner"></div>
+                    </button>
+
+                    <div class="terms">
+                        By signing up, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Admin Login Form -->
+            <div id="adminLoginForm" class="form-container">
+                <form onsubmit="handleAdminLogin(event)">
+                    <div class="admin-badge">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Administrator Access</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email / Username</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="adminEmail" placeholder="Enter admin email or username" required>
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="adminPassword" placeholder="Enter admin password" required>
+                            <i class="fas fa-lock"></i>
+                            <span class="eye-toggle" onclick="togglePassword('adminPassword', this)">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="forgot-password">
+                        <a href="#" onclick="showAdminForgotPassword()">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="submit-btn admin-btn" id="adminLoginBtn">
+                        <span><i class="fas fa-sign-in-alt"></i> Access Admin Panel</span>
+                        <div class="spinner"></div>
+                    </button>
+
+                    <div class="admin-note">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Admin credentials required. Contact system administrator if you need access.</span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL - dynamically detect the server address
+        const API_BASE = window.location.origin + '/api';
+        
+        // Current selected role
+        let selectedRole = 'user';
+
+        // Role switching
+        document.querySelectorAll('.role-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedRole = btn.dataset.role;
+                
+                // Toggle admin class for styling
+                if (selectedRole === 'admin') {
+                    btn.classList.add('admin-role');
+                }
+                
+                // Show/hide appropriate forms
+                document.getElementById('userTabs').style.display = selectedRole === 'user' ? 'flex' : 'none';
+                document.getElementById('loginForm').classList.toggle('active', selectedRole === 'user');
+                document.getElementById('signupForm').classList.remove('active');
+                document.getElementById('adminLoginForm').classList.toggle('active', selectedRole === 'admin');
+                
+                hideMessage();
+            });
+        });
+
+        // Tab switching (for user forms)
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.form-container').forEach(f => f.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab + 'Form').classList.add('active');
+                hideMessage();
+            });
+        });
+
+        // Phone number input handling
+        const phoneInput = document.getElementById('phoneNumber');
+        phoneInput.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+            if (this.value.length === 10) {
+                document.getElementById('otpSection').classList.add('show');
+            }
+        });
+
+        // OTP Variables
+        let otpSent = false;
+        let otpVerified = false;
+        let generatedOTP = '';
+        let otpTimer = null;
+
+        // Send OTP
+        async function sendOTP() {
+            const phone = document.getElementById('phoneNumber').value;
+            if (phone.length !== 10) {
+                showMessage('Please enter a valid 10-digit phone number', 'error');
+                return;
+            }
+
+            const sendBtn = document.getElementById('sendOtpBtn');
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Sending...';
+
+            try {
+                const response = await fetch('/api/users/send-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    otpSent = true;
+                    
+                    // If in demo mode, show OTP to user
+                    if (data.demo && data.otp) {
+                        showMessage(`Demo Mode - Your OTP is: ${data.otp}`, 'success');
+                        // Auto-fill OTP for convenience
+                        document.getElementById('otpInput').value = data.otp;
+                    } else {
+                        showMessage('OTP sent to your mobile number!', 'success');
+                    }
+                    
+                    startOtpTimer();
+                    console.log('OTP Response:', data);
+                } else {
+                    showMessage(data.error || 'Failed to send OTP', 'error');
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = 'Send OTP';
+                }
+            } catch (error) {
+                showMessage('Failed to send OTP. Please try again.', 'error');
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send OTP';
+            }
+        }
+
+        // Start OTP Timer
+        function startOtpTimer() {
+            const timerDiv = document.getElementById('otpTimer');
+            const timerCount = document.getElementById('timerCount');
+            const sendBtn = document.getElementById('sendOtpBtn');
+            let seconds = 30;
+
+            timerDiv.style.display = 'block';
+            sendBtn.textContent = 'Resend OTP';
+
+            otpTimer = setInterval(() => {
+                seconds--;
+                timerCount.textContent = seconds;
+
+                if (seconds <= 0) {
+                    clearInterval(otpTimer);
+                    timerDiv.style.display = 'none';
+                    sendBtn.disabled = false;
+                }
+            }, 1000);
+        }
+
+        // Verify OTP
+        async function verifyOTP() {
+            const phone = document.getElementById('phoneNumber').value;
+            const otp = document.getElementById('otpInput').value;
+
+            if (otp.length !== 6) {
+                return false;
+            }
+
+            try {
+                const response = await fetch('/api/users/verify-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, otp })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    otpVerified = true;
+                    document.getElementById('otpVerified').style.display = 'flex';
+                    document.getElementById('otpInput').disabled = true;
+                    document.getElementById('sendOtpBtn').style.display = 'none';
+                    document.getElementById('otpTimer').style.display = 'none';
+                    return true;
+                } else {
+                    showMessage(data.error || 'Invalid OTP', 'error');
+                    return false;
+                }
+            } catch (error) {
+                showMessage('OTP verification failed', 'error');
+                return false;
+            }
+        }
+
+        // Handle Login
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const remember = document.getElementById('rememberMe').checked;
+
+            try {
+                const response = await fetch('/api/users/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Check if user is admin and trying to login as user
+                    if (data.user.isAdmin) {
+                        showMessage('You have admin privileges! Login successful.', 'success');
+                    } else {
+                        showMessage('Login successful! Redirecting...', 'success');
+                    }
+                    
+                    // Clear any existing session data first
+                    localStorage.removeItem('userToken');
+                    localStorage.removeItem('userData');
+                    localStorage.removeItem('userStats');
+                    sessionStorage.removeItem('userToken');
+                    sessionStorage.removeItem('userData');
+                    sessionStorage.removeItem('userStats');
+                    
+                    // Store new user session
+                    const storage = remember ? localStorage : sessionStorage;
+                    storage.setItem('userToken', data.token);
+                    storage.setItem('userData', JSON.stringify(data.user));
+
+                    setTimeout(() => {
+                        window.location.replace('index.html');
+                    }, 1500);
+                } else {
+                    showMessage(data.error || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showMessage('Login failed. Please try again.', 'error');
+            } finally {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        }
+
+        // Handle Admin Login
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('adminLoginBtn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPassword').value;
+
+            try {
+                // First try legacy admin login (for admin/admin123)
+                const adminResponse = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: email, password })
+                });
+
+                const adminData = await adminResponse.json();
+
+                if (adminData.success) {
+                    showMessage('Admin login successful! Redirecting to dashboard...', 'success');
+                    
+                    // Store admin session
+                    localStorage.setItem('adminToken', 'admin-session');
+                    localStorage.setItem('adminUser', JSON.stringify(adminData.user));
+
+                    setTimeout(() => {
+                        window.location.href = 'admin.html';
+                    }, 1500);
+                    return;
+                }
+
+                // Try app user login with admin flag
+                const userResponse = await fetch('/api/users/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const userData = await userResponse.json();
+
+                if (userData.success && userData.user.isAdmin) {
+                    showMessage('Admin login successful! Redirecting to dashboard...', 'success');
+                    
+                    // Store admin session
+                    localStorage.setItem('adminToken', userData.token);
+                    localStorage.setItem('adminUser', JSON.stringify(userData.user));
+
+                    setTimeout(() => {
+                        window.location.href = 'admin.html';
+                    }, 1500);
+                } else if (userData.success && !userData.user.isAdmin) {
+                    showMessage('This account does not have admin privileges.', 'error');
+                } else {
+                    showMessage(userData.error || adminData.error || 'Invalid admin credentials', 'error');
+                }
+            } catch (error) {
+                showMessage('Admin login failed. Please try again.', 'error');
+            } finally {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        }
+
+        // Handle Signup
+        async function handleSignup(e) {
+            e.preventDefault();
+            const btn = document.getElementById('signupBtn');
+
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const phone = document.getElementById('phoneNumber').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const otp = document.getElementById('otpInput').value;
+
+            // Validations
+            if (!firstName || !lastName) {
+                showMessage('Please enter your full name', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showMessage('Passwords do not match', 'error');
+                return;
+            }
+
+            if (password.length < 8) {
+                showMessage('Password must be at least 8 characters', 'error');
+                return;
+            }
+
+            if (!otpSent) {
+                showMessage('Please verify your phone number with OTP', 'error');
+                return;
+            }
+
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            // Verify OTP first if not already verified
+            if (!otpVerified) {
+                const verified = await verifyOTP();
+                if (!verified) {
+                    btn.classList.remove('loading');
+                    btn.disabled = false;
+                    return;
+                }
+            }
+
+            try {
+                const response = await fetch('/api/users/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        firstName,
+                        lastName,
+                        email,
+                        phone,
+                        password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('Account created successfully! Please login.', 'success');
+                    setTimeout(() => {
+                        document.querySelector('[data-tab="login"]').click();
+                        document.getElementById('loginEmail').value = email;
+                    }, 1500);
+                } else {
+                    showMessage(data.error || 'Signup failed', 'error');
+                }
+            } catch (error) {
+                showMessage('Signup failed. Please try again.', 'error');
+            } finally {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        }
+
+        // Toggle Password Visibility
+        function togglePassword(inputId, toggle) {
+            const input = document.getElementById(inputId);
+            const icon = toggle.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Check Password Strength
+        function checkPasswordStrength(password) {
+            const fill = document.getElementById('strengthFill');
+            const text = document.getElementById('strengthText');
+            
+            let strength = 0;
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+            if (/\d/.test(password)) strength++;
+            if (/[^a-zA-Z0-9]/.test(password)) strength++;
+
+            fill.className = 'strength-fill';
+            
+            switch(strength) {
+                case 0:
+                case 1:
+                    fill.classList.add('weak');
+                    text.textContent = 'Weak password';
+                    break;
+                case 2:
+                    fill.classList.add('fair');
+                    text.textContent = 'Fair password';
+                    break;
+                case 3:
+                    fill.classList.add('good');
+                    text.textContent = 'Good password';
+                    break;
+                case 4:
+                    fill.classList.add('strong');
+                    text.textContent = 'Strong password';
+                    break;
+            }
+        }
+
+        // Show/Hide Message
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            const msgText = document.getElementById('messageText');
+            const icon = msg.querySelector('i');
+            
+            msg.className = 'message ' + type + ' show';
+            msgText.textContent = text;
+            icon.className = type === 'error' ? 'fas fa-exclamation-circle' : 'fas fa-check-circle';
+        }
+
+        function hideMessage() {
+            document.getElementById('message').classList.remove('show');
+        }
+
+        // Forgot Password for User
+        async function showForgotPassword() {
+            const email = document.getElementById('loginEmail').value.trim();
+            if (!email) {
+                showMessage('Please enter your email first', 'error');
+                return;
+            }
+            await sendForgotPasswordRequest(email);
+        }
+
+        // Forgot Password for Admin
+        async function showAdminForgotPassword() {
+            const email = document.getElementById('adminEmail').value.trim();
+            if (!email) {
+                showMessage('Please enter your email/username first', 'error');
+                return;
+            }
+            await sendForgotPasswordRequest(email);
+        }
+
+        // Common forgot password request
+        async function sendForgotPasswordRequest(email) {
+            
+            // Validate email format (allow username for admins)
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const isEmail = emailRegex.test(email);
+            
+            if (!isEmail && email.length < 3) {
+                showMessage('Please enter a valid email address or username', 'error');
+                return;
+            }
+            
+            showMessage('Sending reset link...', 'success');
+            
+            try {
+                const response = await fetch(`${API_BASE}/forgot-password`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('If an account exists with this email, a password reset link has been sent. Please check your inbox.', 'success');
+                } else {
+                    showMessage(result.error || 'Failed to send reset link', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Failed to send reset link. Please try again.', 'error');
+            }
+        }
+
+        // Check if already logged in
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('userToken') || sessionStorage.getItem('userToken');
+            if (token) {
+                window.location.href = 'index.html';
+            }
+        });
+    </script>
+</body>
+</html>

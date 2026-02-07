@@ -1,0 +1,29 @@
+# Render deployment configuration for SmartPath AI
+# https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: smartpath-ai
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: DATA_PATH
+        value: /opt/render/project/src/data
+      - key: EMAIL_USER
+        sync: false  # Set this in Render dashboard
+      - key: EMAIL_APP_PASSWORD
+        sync: false  # Set this in Render dashboard
+      - key: BASE_URL
+        sync: false  # Set this in Render dashboard (your Render URL)
+    disk:
+      name: smartpath-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1
+    healthCheckPath: /
+    autoDeploy: true
