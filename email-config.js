@@ -23,7 +23,7 @@ const EMAIL_CONFIG = {
     appName: 'SmartPath AI',
     
     // Base URL for password reset links
-    baseUrl: process.env.BASE_URL || 'http://localhost:3000'
+    baseUrl: process.env.BASE_URL || 'https://mean-chickadee-naninikhil-66bc8144.koyeb.app'
 };
 
 // Create reusable transporter
