@@ -17,7 +17,7 @@ const EMAIL_CONFIG = {
     email: process.env.EMAIL_USER || 'g.nikhilkumar900@gmail.com',
     
     // Gmail App Password (NOT your regular password)
-    appPassword: process.env.EMAIL_APP_PASSWORD || 'rsfj mxmr qhhn rjrq',
+    appPassword: process.env.EMAIL_APP_PASSWORD || 'lodd snkf pwgn mfyy',
     
     // App name shown in emails
     appName: 'SmartPath AI',
