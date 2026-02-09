@@ -1322,12 +1322,18 @@
             showMessage('Sending reset link...', 'success');
             
             try {
+                // Add 15 second timeout
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 15000);
+                
                 const response = await fetch(`${API_BASE}/forgot-password`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email })
+                    body: JSON.stringify({ email }),
+                    signal: controller.signal
                 });
                 
+                clearTimeout(timeoutId);
                 const result = await response.json();
                 
                 if (result.success) {
@@ -1337,7 +1343,11 @@
                 }
             } catch (error) {
                 console.error('Error:', error);
-                showMessage('Failed to send reset link. Please try again.', 'error');
+                if (error.name === 'AbortError') {
+                    showMessage('Request timed out. Please try again.', 'error');
+                } else {
+                    showMessage('Failed to send reset link. Please try again.', 'error');
+                }
             }
         }
 

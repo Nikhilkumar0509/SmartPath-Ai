@@ -23,7 +23,7 @@ const EMAIL_CONFIG = {
     appName: 'SmartPath AI',
     
     // Base URL for password reset links
-    baseUrl: process.env.BASE_URL || 'https://mean-chickadee-naninikhil-66bc8144.koyeb.app'
+    baseUrl: process.env.BASE_URL || 'https://smartpath-ai.onrender.com'
 };
 
 // Create reusable transporter
@@ -119,11 +119,28 @@ If you didn't request a password reset, you can safely ignore this email.
     };
 
     try {
-        await transporter.sendMail(mailOptions);
+        // Add timeout to prevent hanging
+        const sendWithTimeout = new Promise((resolve, reject) => {
+            const timeout = setTimeout(() => {
+                reject(new Error('Email sending timed out after 10 seconds'));
+            }, 10000);
+            
+            transporter.sendMail(mailOptions)
+                .then(result => {
+                    clearTimeout(timeout);
+                    resolve(result);
+                })
+                .catch(err => {
+                    clearTimeout(timeout);
+                    reject(err);
+                });
+        });
+        
+        await sendWithTimeout;
         console.log(`✅ Password reset email sent to ${toEmail}`);
         return true;
     } catch (error) {
-        console.error('❌ Error sending password reset email:', error);
+        console.error('❌ Error sending password reset email:', error.message);
         return false;
     }
 }
